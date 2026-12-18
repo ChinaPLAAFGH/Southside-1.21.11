@@ -90,6 +90,7 @@ import dev.southside.module.impl.render.Compass;
 import dev.southside.module.impl.render.CriticalParticle;
 import dev.southside.module.impl.render.CustomFOV;
 import dev.southside.module.impl.render.Detector;
+import dev.southside.module.impl.render.DynamicIsland;
 import dev.southside.module.impl.render.ESP2D;
 import dev.southside.module.impl.render.FakerVSBin;
 import dev.southside.module.impl.render.FullBright;
@@ -257,6 +258,7 @@ public class ModuleManager {
       this.registerModule(new NoRender());
       this.registerModule(new ViewClip());
       this.registerModule(new Detector());
+      this.registerModule(new DynamicIsland());
       this.registerModule(new NameTags());
       this.registerModule(new ItemTag());
       this.registerModule(new Item2D());
