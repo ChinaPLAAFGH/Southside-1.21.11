@@ -1,0 +1,77 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "type": "vec2",
+            "value": [
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "type": "float",
+            "value": 5.0
+          },
+          {
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "type": "float",
+            "value": 1.0
+          }
+        ]
+      },
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "southside:post/box_blur"
+    },
+    {
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap",
+          "bilinear": true
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "type": "vec2",
+            "value": [
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "type": "float",
+            "value": 5.0
+          },
+          {
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "type": "float",
+            "value": 1.0
+          }
+        ]
+      },
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "southside:post/box_blur"
+    }
+  ]
+}

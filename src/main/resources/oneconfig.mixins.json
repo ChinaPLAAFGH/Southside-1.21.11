@@ -1,0 +1,17 @@
+{
+  "package": "dev.southside.mixin.accessors",
+  "mixinPriority": 3,
+  "minVersion": "0.8",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "compatibilityLevel": "JAVA_25",
+  "priority": 3,
+  "required": true,
+  "mixins": [
+    "IGameRenderer",
+    "IMouse",
+    "IPostEffectProcessor",
+    "IScroller"
+  ]
+}

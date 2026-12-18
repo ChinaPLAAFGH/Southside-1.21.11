@@ -1,0 +1,26 @@
+license="AGPL-3.0-only"
+
+[[mods]]
+modId="southside"
+version="3.0.0"
+displayName="Southside"
+description="Southside desktop client"
+
+[[mixins]]
+config="southside.mixins.json"
+[[mixins]]
+config="oneconfig.mixins.json"
+
+[[dependencies.southside]]
+modId="neoforge"
+type="required"
+versionRange="[21.11.48,21.12)"
+side="CLIENT"
+[[dependencies.southside]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11]"
+side="CLIENT"
+
+[features.southside]
+javaVersion="[25,)"

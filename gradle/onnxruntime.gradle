@@ -1,0 +1,124 @@
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.FileSystemLocation
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.work.DisableCachingByDefault
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+/** Which native platform ONNX Runtime should be slimmed down to. */
+interface SlimOnnxParams extends TransformParameters {
+    @Input
+    Property<String> getPlatform()
+}
+
+/** Keeps the Java API and the requested platform's native runtime; drops other platforms and debug symbols. */
+@DisableCachingByDefault(because = 'The output depends on the selected target platform')
+abstract class SlimOnnxRuntime implements TransformAction<SlimOnnxParams> {
+    @InputArtifact
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract Provider<FileSystemLocation> getInputArtifact()
+
+    static String hostPlatform() {
+        String os = System.getProperty('os.name', '').toLowerCase(Locale.ROOT)
+        String arch = System.getProperty('os.arch', '').toLowerCase(Locale.ROOT)
+        boolean arm = arch.contains('aarch64') || arch.contains('arm64')
+        if (os.contains('windows')) return arm ? 'win-arm64' : 'win-x64'
+        if (os.contains('mac')) return arm ? 'osx-aarch64' : 'osx-x64'
+        return arm ? 'linux-arm64' : 'linux-x64'
+    }
+
+    private static Set<String> nativeEntries(String platform) {
+        String prefix = 'ai/onnxruntime/native/' + platform + '/'
+        if (platform.startsWith('win-')) {
+            return [prefix + 'onnxruntime.dll', prefix + 'onnxruntime4j_jni.dll'] as Set
+        }
+        if (platform.startsWith('osx-')) {
+            return [prefix + 'libonnxruntime.dylib', prefix + 'libonnxruntime4j_jni.dylib'] as Set
+        }
+        return [prefix + 'libonnxruntime.so', prefix + 'libonnxruntime4j_jni.so'] as Set
+    }
+
+    @Override
+    void transform(TransformOutputs outputs) {
+        String platform = parameters.platform.get()
+        File input = inputArtifact.get().asFile
+        if (!input.name.startsWith('onnxruntime-') || input.name.endsWith('-sources.jar') || input.name.endsWith('-javadoc.jar')) {
+            outputs.file(input)
+            return
+        }
+        String nativePrefix = 'ai/onnxruntime/native/'
+        Set<String> requiredNatives = nativeEntries(platform)
+        Set<String> requiredEntries = requiredNatives + [
+            'ai/onnxruntime/OrtEnvironment.class',
+            'ai/onnxruntime/OrtSession.class',
+            'META-INF/MANIFEST.MF',
+            'ThirdPartyNotices.txt'
+        ]
+        new ZipFile(input).withCloseable { source ->
+            requiredEntries.each { name ->
+                ZipEntry entry = source.getEntry(name)
+                if (entry == null || entry.directory || entry.size <= 0) {
+                    throw new GradleException("ONNX Runtime is missing required entry ${name} in ${input.name}; review the ${platform} packaging rule")
+                }
+            }
+            List<? extends ZipEntry> entries = Collections.list(source.entries())
+            // Preserve the filename so the nested jar keeps the original dependency ID (no synthetic classifier).
+            File output = outputs.file(input.name)
+            new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(output))).withCloseable { target ->
+                entries.findAll { entry ->
+                    String name = entry.name
+                    !entry.directory && !name.toLowerCase(Locale.ROOT).endsWith('.pdb') && !name.toLowerCase(Locale.ROOT).contains('.dsym/') &&
+                        (!name.startsWith(nativePrefix) || requiredNatives.contains(name))
+                }.sort { left, right ->
+                    int manifestOrder = (left.name == 'META-INF/MANIFEST.MF' ? 0 : 1) <=> (right.name == 'META-INF/MANIFEST.MF' ? 0 : 1)
+                    manifestOrder != 0 ? manifestOrder : left.name <=> right.name
+                }.each { entry ->
+                    // Preserve entry bytes, with deterministic ordering and timestamps.
+                    ZipEntry packed = new ZipEntry(entry.name)
+                    packed.time = 0L
+                    target.putNextEntry(packed)
+                    source.getInputStream(entry).withCloseable { it.transferTo(target) }
+                    target.closeEntry()
+                }
+            }
+        }
+    }
+}
+
+def onnxPlatform = Attribute.of('southside.onnxruntime.platform', String)
+
+dependencies {
+    // Tag artifacts rather than component variants so normal variant selection still works.
+    artifactTypes.maybeCreate(ArtifactTypeDefinition.JAR_TYPE).attributes.attribute(onnxPlatform, 'universal')
+    [
+        ['host', SlimOnnxRuntime.hostPlatform()],
+        ['linux-x64', 'linux-x64'],
+        ['win-x64', 'win-x64']
+    ].each { target ->
+        registerTransform(SlimOnnxRuntime) {
+            from.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, ArtifactTypeDefinition.JAR_TYPE)
+                .attribute(onnxPlatform, 'universal')
+            to.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, ArtifactTypeDefinition.JAR_TYPE)
+                .attribute(onnxPlatform, target[0])
+            parameters.platform.set(target[1])
+        }
+    }
+}
+
+// Jar-in-Jar configurations for the two release packages get their own fixed
+// target platform, independent of the build host. Everything else follows the host.
+configurations.configureEach {
+    if (canBeResolved) {
+        attributes.attribute(onnxPlatform, name == 'jarJarWin' ? 'win-x64' : name == 'jarJar' ? 'linux-x64' : 'host')
+    }
+}

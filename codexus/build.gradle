@@ -1,0 +1,36 @@
+plugins { id 'base' }
+
+subprojects {
+    apply plugin: 'java-library'
+    group = 'codexus'
+    version = '0.1.0-port'
+    repositories { mavenCentral() }
+    apply from: rootProject.file('gradle/onnxruntime.gradle')
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
+        withSourcesJar()
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 25
+        options.encoding = 'UTF-8'
+    }
+    // Include a module-local class index for Gradle, Fabric and obfuscated archives.
+    def indexDirectory = layout.buildDirectory.dir('generated/class-index')
+    def generateClassIndex = tasks.register('generateClassIndex') {
+        dependsOn tasks.named('compileJava')
+        inputs.files(sourceSets.main.output.classesDirs)
+        outputs.dir(indexDirectory)
+        doLast {
+            def names = new TreeSet<String>()
+            sourceSets.main.output.classesDirs.files.each { directory ->
+                fileTree(directory).matching { include '**/*.class'; exclude '**/module-info.class', '**/package-info.class' }.files.each { entry ->
+                    names.add(directory.toPath().relativize(entry.toPath()).toString().replace('\\', '/').replaceAll('\\.class$', '').replace('/', '.'))
+                }
+            }
+            def index = indexDirectory.get().file('META-INF/codexus/classes').asFile
+            index.parentFile.mkdirs()
+            index.setText(names.join('\n') + '\n', 'UTF-8')
+        }
+    }
+    sourceSets.main.output.dir(indexDirectory, builtBy: generateClassIndex)
+}

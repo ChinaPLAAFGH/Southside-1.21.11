@@ -1,0 +1,16 @@
+.gradle/
+build/
+run/
+.*
+*.iml
+!.env.example
+# Local secrets and runtime state never belong to the checkout.
+*.pk8
+*.p12
+*.jks
+*.key
+*.mv.db
+*.trace.db
+local.properties
+__pycache__/
+*.py[cod]

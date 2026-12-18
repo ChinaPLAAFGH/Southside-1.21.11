@@ -1,0 +1,194 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+// Keep only the host platform's ONNX Runtime natives in the jar.
+apply from: 'gradle/onnxruntime.gradle'
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    mavenCentral()
+    all {
+        if (it instanceof MavenArtifactRepository && it.url.host == 'maven.neoforged.net') {
+            content { excludeGroupByRegex 'com\\.microsoft\\..*' }
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+            jvmArgument '--enable-native-access=ALL-UNNAMED'
+        }
+    }
+    mods {
+        southside {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def hostOs = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def hostArch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+def arm64 = hostArch.contains('aarch64') || hostArch.contains('arm64')
+def lwjglNatives
+if (hostOs.contains('windows')) {
+    lwjglNatives = arm64 ? 'natives-windows-arm64' : 'natives-windows'
+} else if (hostOs.contains('mac')) {
+    lwjglNatives = arm64 ? 'natives-macos-arm64' : 'natives-macos'
+} else {
+    lwjglNatives = arm64 ? 'natives-linux-arm64' : hostArch.contains('arm') ? 'natives-linux-arm32' : 'natives-linux'
+}
+
+def codexusClientModules = [
+    ':codexus:csharpsup', ':codexus:development-sdk', ':codexus:cipher',
+    ':codexus:interceptors', ':codexus:game-launcher',
+    ':codexus:plugin-base1206', ':codexus:plugin-heypixel'
+]
+
+// Classified LWJGL natives need a distinct JiJ identity from the Java artifact.
+configurations {
+    nanoVgNatives {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+    nanoVgNativesWin {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+// The default Jar-in-Jar task/configuration ("jarJar") builds the Linux package;
+// "jarJarWin" builds the Windows package with Windows natives and ONNX Runtime.
+def jarJarWinTask = net.neoforged.moddevgradle.tasks.JarJar.registerWithConfiguration(project, 'jarJarWin')
+
+dependencies {
+    // Libraries absent from Minecraft are distributed using NeoForge Jar-in-Jar.
+    implementation "org.lwjgl:lwjgl-nanovg:3.3.3"
+    jarJar "org.lwjgl:lwjgl-nanovg:3.3.3"
+    jarJarWin "org.lwjgl:lwjgl-nanovg:3.3.3"
+    // Native resources for dev runs follow the host; release packages are pinned per target.
+    implementation "org.lwjgl:lwjgl-nanovg:3.3.3:${lwjglNatives}"
+    nanoVgNatives "org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux"
+    nanoVgNativesWin "org.lwjgl:lwjgl-nanovg:3.3.3:natives-windows"
+    // File dependencies are identified by the explicit module name (org.lwjgl.nanovg.natives).
+    jarJar files(configurations.nanoVgNatives)
+    jarJarWin files(configurations.nanoVgNativesWin)
+
+
+    // Source modules are compiled together and obfuscated with the client.
+    codexusClientModules.each { module -> implementation project(module) }
+    [
+        'org.apache.httpcomponents:httpclient:4.5.14',
+        'org.apache.httpcomponents:httpcore:4.4.16',
+        'com.fasterxml.jackson.core:jackson-annotations:2.18.3',
+        'com.fasterxml.jackson.core:jackson-core:2.18.3',
+        'com.fasterxml.jackson.core:jackson-databind:2.18.3',
+        'io.netty:netty-handler-proxy:4.2.7.Final',
+        'io.netty:netty-codec-socks:4.2.7.Final',
+        'org.apache.commons:commons-compress:1.28.0',
+        'org.apache.commons:commons-lang3:3.19.0',
+        'commons-codec:commons-codec:1.19.0',
+        'commons-io:commons-io:2.20.0',
+        'org.tukaani:xz:1.10',
+        'net.java.dev.jna:jna:5.17.0',
+        'net.java.dev.jna:jna-platform:5.17.0'
+    ].each { library ->
+        implementation library
+        jarJar library
+        jarJarWin library
+    }
+
+    // ONNX Runtime is slimmed per package: linux-x64 for "jarJar", win-x64 for "jarJarWin".
+    implementation 'com.microsoft.onnxruntime:onnxruntime:1.22.0'
+    jarJar 'com.microsoft.onnxruntime:onnxruntime:1.22.0'
+    jarJarWin 'com.microsoft.onnxruntime:onnxruntime:1.22.0'
+
+    // JLayer for MP3 decoding
+    implementation "javazoom:jlayer:1.0.1"
+    jarJar "javazoom:jlayer:1.0.1"
+    jarJarWin "javazoom:jlayer:1.0.1"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+    it.options.compilerArgs += ["-Xmaxerrs", "2000"]
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Put Codexus bytecode in the main input to ZKM, not untransformed nested JARs.
+def codexusIndexDirectory = layout.buildDirectory.dir('generated/codexus-index')
+def mergeCodexusClassIndex = tasks.register('mergeCodexusClassIndex') {
+    codexusClientModules.each { path -> dependsOn "${path}:generateClassIndex" }
+    def indexes = codexusClientModules.collect { path -> project(path).layout.buildDirectory.file('generated/class-index/META-INF/codexus/classes') }
+    inputs.files(indexes)
+    outputs.dir(codexusIndexDirectory)
+    doLast {
+        def names = new TreeSet<String>()
+        indexes.each { index -> names.addAll(index.get().asFile.readLines('UTF-8').findAll { !it.isBlank() }) }
+        def destination = codexusIndexDirectory.get().file('META-INF/codexus/classes').asFile
+        destination.parentFile.mkdirs()
+        destination.setText(names.join('\n') + '\n', 'UTF-8')
+    }
+}
+def configureModJar = { org.gradle.api.tasks.bundling.Jar jarTask ->
+    jarTask.dependsOn mergeCodexusClassIndex
+    codexusClientModules.each { path ->
+        jarTask.dependsOn "${path}:classes"
+        jarTask.from(project(path).provider { project(path).sourceSets.main.output }) {
+            exclude 'META-INF/codexus/classes'
+        }
+    }
+    jarTask.from(codexusIndexDirectory)
+    jarTask.from('LICENSE') { into 'META-INF' }
+    jarTask.from('codexus/LICENSE') { into 'META-INF'; rename { 'LICENSE-Codexus.txt' } }
+    jarTask.manifest { attributes('FMLModType': 'MOD', 'Automatic-Module-Name': 'dev.southside') }
+}
+
+// Default "jar" task produces the Linux x64 package (its JarJar config is "jarJar").
+tasks.named('jar', org.gradle.api.tasks.bundling.Jar) {
+    configureModJar(it)
+    archiveFileName = "Southside${minecraft_version}-linuxx64.jar"
+}
+
+// Windows x64 package, using the "jarJarWin" Jar-in-Jar output.
+def jarWinTask = tasks.register('jarWin', org.gradle.api.tasks.bundling.Jar) {
+    from sourceSets.main.output
+    from jarJarWinTask
+    configureModJar(it)
+    archiveFileName = "Southside${minecraft_version}-winx64.jar"
+}
+
+tasks.named('assemble') {
+    dependsOn jarWinTask
+}
+
+// NeoForm Runtime tasks (createMinecraftArtifacts / downloadAssets) only need a
+// JDK >= 21 to run, but ModDevGradle defaults them to a separate JDK 21 toolchain.
+// Reuse the project's Java 25 toolchain so a second JDK is not required to build.
+tasks.matching { it.name in ['createMinecraftArtifacts', 'downloadAssets'] }.configureEach {
+    def java25 = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }.map { it.executablePath.asFile.absolutePath }
+    if (it.hasProperty('javaExecutable')) {
+        it.javaExecutable.set(java25)
+    }
+    if (it.hasProperty('toolsJavaExecutable')) {
+        it.toolsJavaExecutable.set(java25)
+    }
+}
