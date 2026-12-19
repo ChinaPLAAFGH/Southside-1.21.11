@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.DummyAnimation;
 import cc.polyfrost.oneconfig.gui.animations.EaseOutExpo;
@@ -100,7 +101,7 @@ public class SideBar {
             break;
         }
         if (moveAnimation != null) {
-            nanoVGHelper.drawRoundedRect(vg, x + 16, y + moveAnimation.get() - (sizeAnimation.get() - 36) / 2f, 192, sizeAnimation.get(0), Colors.PRIMARY_600, 12);
+            Glass.control(vg, x + 16, y + moveAnimation.get() - (sizeAnimation.get() - 36) / 2f, 192, sizeAnimation.get(0), 12.0F, Glass.Style.ACCENT, 1.0F);
             if (moveAnimation.isFinished() && sizeAnimation.isFinished()) {
                 moveAnimation = null;
                 sizeAnimation = null;

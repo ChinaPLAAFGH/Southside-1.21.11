@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.text;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.events.EventManager;
 import cc.polyfrost.oneconfig.gui.OneConfigGui;
 import dev.southside.input.TextInputManager;
@@ -158,13 +159,10 @@ public class TextInputField extends BasicElement implements TextInputTarget {
         this.vg = vg;
         try {
             this.inputHandler = inputHandler;
-            nanoVGHelper.drawRoundedRect(vg, x + boarderThickness, y + boarderThickness, width - boarderThickness * 2, height - boarderThickness * 2, Colors.GRAY_850, radius);
-            int colorOutline = errored ? Colors.ERROR_700 : Colors.GRAY_700;
-            if (!toggled)
-                nanoVGHelper.drawHollowRoundRect(vg, x, y, width - 0.5f, height - 0.5f, colorOutline, radius, boarderThickness);
-            else {
-                nanoVGHelper.drawHollowRoundRect(vg, x, y, width - 0.5f, height - 0.5f, errored ? Colors.ERROR_600 : Colors.PRIMARY_600, radius, boarderThickness);
-            }
+            Glass.control(vg, x, y, width, height, radius, toggled ? Glass.Style.DARK : Glass.Style.SUBTLE, 1.0F);
+            int colorOutline = errored ? Colors.ERROR_700 : (toggled ? Colors.PRIMARY_600 : 0x33FFFFFF);
+            Glass.stroke(vg, x + boarderThickness * 0.5f, y + boarderThickness * 0.5f,
+                    width - boarderThickness, height - boarderThickness, radius, colorOutline, boarderThickness);
             Scissor scissor = scissorHelper.scissor(vg, x, y, width, height);
             super.update(x, y, inputHandler);
             if (Platform.getMousePlatform().isButtonDown(0) && !hovered) {

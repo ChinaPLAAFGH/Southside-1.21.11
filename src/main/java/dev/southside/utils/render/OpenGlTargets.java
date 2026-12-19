@@ -48,6 +48,13 @@ public final class OpenGlTargets {
         }
         return glTextureView(color).getFbo(glDevice().directStateAccess(), depth == null ? null : glTexture(depth));
     }
+    /** The framebuffer a target was created with, ignoring any in-flight output color override. */
+    public static int rawFramebuffer(RenderTarget target) {
+        if (target instanceof OpenGlFramebuffer own) return own.frameBufferId;
+        GpuTextureView color = target.getColorTextureView();
+        GpuTexture depth = target.getDepthTexture();
+        return glTextureView(color).getFbo(glDevice().directStateAccess(), depth == null ? null : glTexture(depth));
+    }
     public static void bind(RenderTarget target, boolean viewport) {
         GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, framebuffer(target));
         if (viewport) {

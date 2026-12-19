@@ -27,6 +27,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.data.Mod;
 import cc.polyfrost.oneconfig.gui.OneConfigGui;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
@@ -80,9 +81,11 @@ public class ModCard extends BasicElement {
         isHoveredMain = inputHandler.isAreaHovered(x, y, width, 87);
         boolean isHoveredSecondary = inputHandler.isAreaHovered(x, y + 87, width - 32, 32) && !disabled;
         if (disabled) nanoVGHelper.setAlpha(vg, 0.5f);
-        nanoVGHelper.drawRoundedRectVaried(vg, x, y, width, 87, colorFrame.getColor(isHoveredMain, isHoveredMain && Platform.getMousePlatform().isButtonDown(0)), 12f, 12f, 0f, 0f);
-        nanoVGHelper.drawRoundedRectVaried(vg, x, y + 87, width, 32, colorToggle.getColor(isHoveredSecondary, isHoveredSecondary && Platform.getMousePlatform().isButtonDown(0)), 0f, 0f, 12f, 12f);
-        nanoVGHelper.drawLine(vg, x, y + 86, x + width, y + 86, 2, Colors.GRAY_300);
+        Glass.panelVarying(vg, x, y, width, 87, 12f, 12f, 0f, 0f,
+                isHoveredMain ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F, 8.0F);
+        Glass.panelVarying(vg, x, y + 87, width, 32, 0f, 0f, 12f, 12f,
+                isHoveredSecondary ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F, 0.0F);
+        nanoVGHelper.drawLine(vg, x, y + 86, x + width, y + 86, 1.5f, 0x4DFFFFFF);
 
         drawIcon(nanoVGHelper, vg, x, y, cleanName);
 

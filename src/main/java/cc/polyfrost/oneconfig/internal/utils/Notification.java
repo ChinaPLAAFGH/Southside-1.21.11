@@ -1,5 +1,6 @@
 package cc.polyfrost.oneconfig.internal.utils;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.ChainedAnimation;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
@@ -72,7 +73,8 @@ public final class Notification {
       int backgroundColor = this.backgroundPaint.getColor(this.hovered, this.hovered && this.input.isMouseDown());
       int titleColor = this.titlePaint.getColor(this.hovered, this.hovered && this.input.isMouseDown());
       int messageColor = this.messagePaint.getColor(this.hovered, this.hovered && this.input.isMouseDown());
-      renderer.drawRoundedRect(nvgContext, x, y, WIDTH, height, backgroundColor, 8.0F);
+      Glass.panel(nvgContext, x, y, WIDTH, height, 8.0F,
+              this.hovered ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F, 10.0F);
       if (this.icon != null) {
          float iconY = y + (height - (this.progressBar != null ? PROGRESS_HEIGHT : 0.0F)) / 2.0F - 16.0F;
          this.icon.draw(nvgContext, x + 16.0F, iconY, 32.0F, 32.0F, titleColor, scale);
@@ -93,7 +95,7 @@ public final class Notification {
          Scissor trackClip = scissors.scissor(nvgContext, x + WIDTH * progress,
             y + height - PROGRESS_HEIGHT, WIDTH * (1.0F - progress), PROGRESS_HEIGHT);
          int trackColor = MinecraftInstance.client.level != null ? Colors.GRAY_400 : Colors.PRIMARY_800;
-         renderer.drawRoundedRect(nvgContext, x, y, WIDTH, height, trackColor, 8.0F);
+         renderer.drawRoundedRect(nvgContext, x, y, WIDTH, height, Glass.withAlpha(trackColor, 0.35F), 8.0F);
          scissors.resetScissor(nvgContext, trackClip);
 
          float fillWidth = WIDTH * progress;

@@ -8,6 +8,7 @@ import cc.polyfrost.oneconfig.renderer.scissor.ScissorHelper;
 import dev.southside.gui.animation.AnimatedFloat;
 import dev.southside.module.impl.combat.KillAura;
 import dev.southside.utils.color.ColorUtil;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import net.minecraft.client.player.AbstractClientPlayer;
 
@@ -57,7 +58,8 @@ public class RetroTargetRenderer {
 
    private void drawPanelLayer(long vg, NanoVGHelper renderer, float x, float y, float scale, float width,
                                float textOffset, float lineHeight, String healthText, int backgroundColor, int textColor) {
-      renderer.drawRoundedRect(vg, x, y, width, 62.5F * scale, backgroundColor, 9.0F * scale);
+      Glass.Style style = (backgroundColor >>> 24) > 0x80 ? Glass.Style.LIGHT : Glass.Style.DARK;
+      Glass.panel(vg, x, y, width, 62.5F * scale, 9.0F * scale, style, 1.0F, 0.0F);
       renderer.drawTextWithFormatting(vg, player.getGameProfile().name(), (int) (x + 60.0F * scale),
          y + textOffset, textColor, 18.0F * scale, Fonts.SEMIBOLD);
       renderer.drawTextWithFormatting(vg, healthText, x + 60.0F * scale,

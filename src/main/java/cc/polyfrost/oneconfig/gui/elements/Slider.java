@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
 import cc.polyfrost.oneconfig.platform.Platform;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
@@ -64,13 +65,13 @@ public class Slider extends BasicElement {
         }
 
         if(mode == HORIZONTAL) {
-            nanoVGHelper.drawRoundedRect(vg, x, y + 2, width, height - 4, Colors.GRAY_300, 3f);
+            Glass.control(vg, x, y + 2, width, height - 4, 3.5F, Glass.Style.SUBTLE, 1.0F);
             nanoVGHelper.drawRoundedRect(vg, x, y + 2, width * value, height - 4, Colors.PRIMARY_500, 3f);
-            nanoVGHelper.drawRoundedRect(vg, currentDragPoint - dragPointerSize / 2, y - 8 + 6, 12, 12, Colors.WHITE, 12f);
+            Glass.control(vg, currentDragPoint - dragPointerSize / 2, y - 8 + 6, 12, 12, 12f, Glass.Style.LIGHT, 1.0F);
         } else {
-            nanoVGHelper.drawRoundedRect(vg, x + 2, y, width - 4, height, Colors.GRAY_300, 3f);
+            Glass.control(vg, x + 2, y, width - 4, height, 3.5F, Glass.Style.SUBTLE, 1.0F);
             nanoVGHelper.drawRoundedRect(vg, x + 2, y + height - height * value, width - 4, height * value, Colors.PRIMARY_500, 3f);
-            nanoVGHelper.drawRoundedRect(vg, x - 8 + 6, currentDragPoint - dragPointerSize / 2, 12, 12, Colors.WHITE, 12f);
+            Glass.control(vg, x - 8 + 6, currentDragPoint - dragPointerSize / 2, 12, 12, 12f, Glass.Style.LIGHT, 1.0F);
         }
         nanoVGHelper.setAlpha(vg, 1f);
         if (dragging) {

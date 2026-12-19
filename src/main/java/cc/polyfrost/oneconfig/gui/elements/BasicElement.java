@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
 import cc.polyfrost.oneconfig.platform.Platform;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
@@ -105,7 +106,8 @@ public class BasicElement {
      */
     public void draw(long vg, float x, float y, InputHandler inputHandler) {
         this.update(x, y, inputHandler);
-        NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y, width, height, currentColor, radius);
+        Glass.control(vg, x, y, width, height, radius,
+                (hovered || pressed) ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
     }
 
     /**

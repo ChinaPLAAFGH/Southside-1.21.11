@@ -1,5 +1,6 @@
 package dev.southside.module.impl.render;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.options.impl.Dropdown;
 import cc.polyfrost.oneconfig.config.options.impl.Slider;
 import cc.polyfrost.oneconfig.config.options.impl.Switch;
@@ -121,7 +122,7 @@ public class ESP2D extends Module {
       float width = renderer.getTextWidth(context, text, size, Fonts.WQY);
       float x = (float)((bounds.left() + bounds.right()) / 2.0) - width / 2.0F;
       float y = (float)(bounds.top() - 10.0);
-      renderer.drawRect(context, x, y, width, renderer.getTextHeight(context, size, Fonts.WQY), 0x64000000);
+      Glass.control(context, x, y, width, renderer.getTextHeight(context, size, Fonts.WQY), 3.0F, Glass.Style.DARK, 1.0F);
       renderer.drawRawTextWithFormatting(context, text, x, y, BOX_COLOR, size, Fonts.WQY);
    }
 

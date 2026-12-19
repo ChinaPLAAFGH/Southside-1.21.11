@@ -16,6 +16,7 @@ import dev.southside.render.nanovg.ContinuousCorners;
 import dev.southside.render.nanovg.NanoVgCleanup;
 import dev.southside.render.nanovg.NanoVgFontRenderer;
 import dev.southside.render.nanovg.NanoVgPainter;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import net.minecraft.client.gui.GuiGraphics;
 import org.lwjgl.nanovg.NVGColor;
@@ -125,10 +126,10 @@ public class WatermarkHud extends Hud {
       animatedPanelWidth += (targetPanelWidth - animatedPanelWidth) * 0.15F;
       float width = getWidth(scale, editing);
       float height = getHeight(scale, editing);
-      renderer.drawRoundedRect(vg, x, y, width, height, 0xB4818181, 5.0F * scale);
+      Glass.panel(vg, x, y, width, height, 5.0F * scale, Glass.Style.DARK, 1.0F, 8.0F * scale);
       if (backgroundGlow.getValue()) {
          renderer.drawDropShadow(vg, x, y, width, height, 10.0F * scale, 0.0F,
-            5.0F * scale, new Color(167, 166, 166, 180));
+            5.0F * scale, new Color(96, 165, 250, 170));
       }
       renderer.drawSvg(vg, SVGs.SOUTHSIDE, x + 5.0F * scale, y + 2.0F * scale,
          15.0F * scale, 15.0F * scale, -1, 3.0F);
@@ -153,9 +154,10 @@ public class WatermarkHud extends Hud {
       panelHeight = height / scale;
       float radius = 12.0F * scale;
       float logoPanelWidth = 65.0F * scale;
-      renderer.drawRoundedRectVaried(vg, x + logoPanelWidth, y, width - logoPanelWidth, height,
-         0x7F000000, 0.0F, radius, radius, 0.0F);
-      renderer.drawRoundedRectVaried(vg, x, y, logoPanelWidth, height, -1, radius, 0.0F, 0.0F, radius);
+      Glass.panelVarying(vg, x + logoPanelWidth, y, width - logoPanelWidth, height,
+         0.0F, radius, radius, 0.0F, Glass.Style.DARK, 1.0F, 0.0F);
+      Glass.panelVarying(vg, x, y, logoPanelWidth, height,
+         radius, 0.0F, 0.0F, radius, Glass.Style.LIGHT, 1.0F, 0.0F);
       renderer.drawText(vg, name, x + logoPanelWidth + 12.0F * scale, y + 31.0F * scale,
          -1, 25.0F * scale, Fonts.SEMIBOLD);
       renderer.drawText(vg, "Next Generation", x + logoPanelWidth + 12.0F * scale, y + 53.0F * scale,

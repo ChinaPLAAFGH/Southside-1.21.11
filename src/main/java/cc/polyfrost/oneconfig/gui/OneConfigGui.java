@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.core.OneColor;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.config.elements.OptionCategory;
@@ -267,18 +268,11 @@ public class OneConfigGui extends OneUIScreen {
         nanoVGHelper.scale(vg, scale, scale);
         inputHandler.scale(scale, scale);
 
-        nanoVGHelper.drawDropShadow(vg, x, y, 1280, 800, 64, 0, 20);
-
-        Scissor mainPanel = scissorHelper.scissor(vg, x, y, 224, 800);
-        nanoVGHelper.drawRoundedRect(vg, x, y, 244, 800, Colors.GRAY_800_95, 20f);
-        scissorHelper.resetScissor(vg, mainPanel);
-
-        Scissor contentPanel = scissorHelper.scissor(vg, x + 224, y, 1056, 800);
-        nanoVGHelper.drawRoundedRect(vg, x + 224 - 20, y, 1056 + 20, 800, Colors.GRAY_800, 20f);
-        scissorHelper.resetScissor(vg, contentPanel);
-
-        nanoVGHelper.drawLine(vg, x + 224, y + 72, x + 1280, y + 72, 1, Colors.GRAY_700);
-        nanoVGHelper.drawLine(vg, x + 224, y, x + 222, y + 800, 1, Colors.GRAY_700);
+        Glass.panel(vg, x, y, 1280, 800, 20.0F, Glass.Style.DARK, 1.0F, 22.0F);
+        Glass.panelVarying(vg, x, y, 244, 800, 20.0F, 0.0F, 0.0F, 20.0F,
+                Glass.Style.SUBTLE, 0.9F, 0.0F);
+        nanoVGHelper.drawLine(vg, x + 244, y + 72, x + 1280, y + 72, 1, 0x33FFFFFF);
+        nanoVGHelper.drawLine(vg, x + 244, y + 72, x + 244, y + 800, 1, 0x33FFFFFF);
 
         nanoVGHelper.drawSvg(vg, SVGs.SOUTHSIDE, x + 27f, y + 18f,  40f, 40f);
         nanoVGHelper.drawText(vg, "SOUTHSIDE", x + 67f, y + 40f, Colors.WHITE, 15, Fonts.BOLD);

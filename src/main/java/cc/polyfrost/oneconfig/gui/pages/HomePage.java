@@ -27,6 +27,7 @@
 
 package cc.polyfrost.oneconfig.gui.pages;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
 import cc.polyfrost.oneconfig.internal.assets.SVGs;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
@@ -41,12 +42,12 @@ public class HomePage extends Page {
     @Override
     public void draw(long vg, int x, int y, InputHandler inputHandler) {
         NanoVGHelper nanoVGHelper = NanoVGHelper.INSTANCE;
-        nanoVGHelper.drawRoundedRect(vg, x, y, 184, 36, Colors.WHITE, 12);
+        Glass.control(vg, x, y, 184, 36, 12.0F, Glass.Style.LIGHT, 1.0F);
         nanoVGHelper.drawText(vg, "This is a cool string to test pages", x + 32, y + 72, Colors.WHITE, 36, Fonts.BOLD);
-        nanoVGHelper.drawRoundedRect(vg, x + 350, y + 310, 300, 200, Colors.PRIMARY_600, 14);
+        Glass.panel(vg, x + 350, y + 310, 300, 200, 14.0F, Glass.Style.ACCENT, 1.0F, 12.0F);
         nanoVGHelper.drawSvg(vg, SVGs.INFO_CIRCLE, x + 20, y + 604, 24, 24);
         nanoVGHelper.drawText(vg, "Info", x + 52, y + 618, Colors.WHITE_90, 24, Fonts.defaultFont);
-        nanoVGHelper.drawRoundedRect(vg, x + 16, y + 644, 1024, 64, Colors.GRAY_700, 20);
+        Glass.panel(vg, x + 16, y + 644, 1024, 64, 20.0F, Glass.Style.DARK, 1.0F, 8.0F);
         nanoVGHelper.renderEasterEggWatermark(vg, x + 100, y + 205, 24, Fonts.defaultFont, inputHandler);
     }
 

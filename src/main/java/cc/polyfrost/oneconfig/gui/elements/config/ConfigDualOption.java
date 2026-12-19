@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.DummyAnimation;
@@ -65,8 +66,8 @@ public class ConfigDualOption extends BasicOption {
         boolean hoveredLeft = inputHandler.isAreaHovered(x + 226, y, 128, 32) && isEnabled();
         boolean hoveredRight = inputHandler.isAreaHovered(x + 354, y, 128, 32) && isEnabled();
         nanoVGHelper.drawText(vg, name, x, y + 16, nameColor, 14f, Fonts.defaultFont);
-        nanoVGHelper.drawRoundedRect(vg, x + 226, y, 256, 32, Colors.GRAY_600, 12f);
-        nanoVGHelper.drawRoundedRect(vg, x + posAnimation.get(), y + 2, 124, 28, Colors.PRIMARY_600, 10f);
+        Glass.control(vg, x + 226, y, 256, 32, 12f, Glass.Style.DARK, 1.0F);
+        Glass.control(vg, x + posAnimation.get(), y + 2, 124, 28, 10f, Glass.Style.ACCENT, 1.0F);
         if (!hoveredLeft && isEnabled()) nanoVGHelper.setAlpha(vg, 0.8f);
         nanoVGHelper.drawText(vg, left, x + 290 - nanoVGHelper.getTextWidth(vg, left, 12f, Fonts.defaultFont) / 2, y + 17, Colors.WHITE, 12f, Fonts.defaultFont);
         if (isEnabled()) nanoVGHelper.setAlpha(vg, 1f);

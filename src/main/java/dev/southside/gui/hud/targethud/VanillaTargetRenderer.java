@@ -7,6 +7,7 @@ import cc.polyfrost.oneconfig.renderer.scissor.Scissor;
 import cc.polyfrost.oneconfig.renderer.scissor.ScissorHelper;
 import dev.southside.gui.animation.AnimatedFloat;
 import dev.southside.module.impl.combat.KillAura;
+import dev.southside.utils.render.Glass;
 import dev.southside.render.nanovg.ContinuousCorners;
 import dev.southside.utils.color.ColorUtil;
 import java.awt.Color;
@@ -50,7 +51,7 @@ public class VanillaTargetRenderer {
       float radius = 7.5F * scale;
       float width = WIDTH * scale;
       float height = HEIGHT * scale;
-      renderer.drawRoundedRect(vg, x, renderY, width, height, 0xBF222326, radius);
+      Glass.panel(vg, x, renderY, width, height, radius, Glass.Style.DARK, 1.0F, 8.0F * scale);
       Scissor highlightClip = scissors.scissor(vg, x, renderY, 4.0F * scale, height);
       if (player == KillAura.target) {
          highlightAnim.setTarget(1.0F);

@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
@@ -66,8 +67,10 @@ public class ConfigSwitch extends BasicOption {
         int x2 = x + 3 + (int) (percentOn * 18);
         boolean hovered = inputHandler.isAreaHovered(x, y, 42, 32);
         if (!isEnabled()) nanoVGHelper.setAlpha(vg, 0.5f);
-        nanoVGHelper.drawRoundedRect(vg, x, y + 4, 42, 24, color.getColor(hovered, hovered && Platform.getMousePlatform().isButtonDown(0)), 12f);
-        nanoVGHelper.drawRoundedRect(vg, x2, y + 7, 18, 18, Colors.WHITE, 9f);
+        Glass.panelTransition(vg, x, y + 4, 42, 24, 12f,
+                Glass.Style.DARK, Glass.Style.ACCENT, percentOn, 1.0F, 0.0F);
+        if (hovered) Glass.stroke(vg, x, y + 4, 42, 24, 12f, 0x66FFFFFF, 1.0F);
+        Glass.control(vg, x2, y + 7, 18, 18, 9f, Glass.Style.LIGHT, 1.0F);
         nanoVGHelper.drawText(vg, name, x + 50, y + 17, nameColor, 14f, Fonts.defaultFont);
 
         if (inputHandler.isAreaClicked(x, y, 42, 32) && isEnabled()) {

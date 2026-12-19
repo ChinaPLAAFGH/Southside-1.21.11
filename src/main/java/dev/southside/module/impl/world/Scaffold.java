@@ -1,5 +1,6 @@
 package dev.southside.module.impl.world;
 
+import dev.southside.utils.render.Glass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -263,7 +264,7 @@ public class Scaffold extends Module {
                 float countY = y + (height / 2f) + textOffsetY;
                 var scissor = scissorHelper.scissor(vg, x + width * rate, y, width - width * rate, height);
                 // 先画底色
-                nanoVGHelper.drawRoundedRect(vg, x, y, width, height, bg, radius);
+                Glass.control(vg, x, y, width, height, radius, Glass.Style.DARK, 1.0F);
                 nanoVGHelper.drawText(vg, label, groupX, labelY, new Color(220, 220, 220).getRGB(), labelSize, Fonts.REGULAR);
                 nanoVGHelper.drawText(vg, countText, groupX + labelWidth + gap, countY, textColor, textSize, Fonts.SEMIBOLD);
                 scissorHelper.resetScissor(vg, scissor);

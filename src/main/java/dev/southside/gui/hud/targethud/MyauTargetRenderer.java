@@ -4,6 +4,7 @@ import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.southside.gui.animation.AnimatedFloat;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -30,9 +31,7 @@ public class MyauTargetRenderer {
       float height = HEIGHT * scale;
       float border = scale;
       NanoVGHelper renderer = NanoVGHelper.INSTANCE;
-      renderer.drawRect(vg, x, renderY, width, height, 0x32FFFFFF);
-      renderer.drawRect(vg, x + border, renderY + border, width - border * 2.0F,
-         height - border * 2.0F, 0x64141414);
+      Glass.panel(vg, x, renderY, width, height, 6.0F * scale, Glass.Style.DARK, 1.0F, 6.0F * scale);
       renderer.drawTextWithFormatting(vg, player.getGameProfile().name(), x + 44.0F * scale,
          renderY + 11.0F * scale, -1, 10.0F * scale, Fonts.REGULAR);
 

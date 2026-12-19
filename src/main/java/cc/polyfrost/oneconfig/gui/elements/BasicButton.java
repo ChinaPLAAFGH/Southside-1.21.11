@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.OneConfigGui;
 import cc.polyfrost.oneconfig.gui.pages.Page;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -106,7 +107,8 @@ public class BasicButton extends BasicElement {
         if (colorPalette == ColorPalette.TERTIARY || colorPalette == ColorPalette.TERTIARY_DESTRUCTIVE) {
             color = currentColor;
         } else {
-            nanoVGHelper.drawRoundedRect(vg, x, y, this.width, this.height, currentColor, this.cornerRadius);
+            Glass.Style style = (hovered || pressed) ? Glass.Style.ACCENT : Glass.Style.DARK;
+            Glass.control(vg, x, y, this.width, this.height, this.cornerRadius, style, 1.0F);
             color = ColorUtils.setAlpha(Colors.WHITE, (int) (colorAnimation.getAlpha() * 255));
         }
         final float middle = x + width / 2f;

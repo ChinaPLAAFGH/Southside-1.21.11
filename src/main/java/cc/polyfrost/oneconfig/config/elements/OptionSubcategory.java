@@ -1,5 +1,6 @@
 package cc.polyfrost.oneconfig.config.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.elements.config.ConfigPageButton;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
@@ -59,7 +60,8 @@ public class OptionSubcategory {
       }
       if (!this.filteredOptions.isEmpty()) {
          int height = this.measureOptionsHeight();
-         renderer.drawRoundedRect(context, (float)(x - 16), (float)cursorY, 1024.0F, (float)height, Colors.GRAY_900, 20.0F);
+         Glass.panel(context, (float)(x - 16), (float)cursorY, 1024.0F, (float)height, 20.0F,
+                 Glass.Style.DARK, 1.0F, 0.0F);
          cursorY += 16;
       }
 

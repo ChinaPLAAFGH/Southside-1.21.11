@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
@@ -263,7 +264,7 @@ public class ConfigSlider extends BasicOption implements IFocusable {
       }
 
       renderer.drawText(context, this.name, (float)x, (float)(y + 17), this.nameColor, 14.0F, Fonts.defaultFont);
-      renderer.drawRoundedRect(context, (float)trackStart, (float)(y + 13), (float)TRACK_WIDTH, 4.0F, Colors.GRAY_300, trackRadius);
+      Glass.control(context, (float)trackStart, (float)(y + 13), (float)TRACK_WIDTH, 4.0F, trackRadius, Glass.Style.SUBTLE, 1.0F);
       renderer.drawRoundedRect(context, (float)trackStart, (float)(y + 13 - 1), (float)(handleX - x - TRACK_OFFSET), 6.0F, Colors.PRIMARY_500, 4.0F);
       if (this.step > 0 && trackProgress > 0.05F) {
          float tickHeight = trackProgress * STEP_HEIGHT_TOTAL;
@@ -273,7 +274,7 @@ public class ConfigSlider extends BasicOption implements IFocusable {
             renderer.drawRoundedRect(context, tickX - 2.0F, (float)(y + 16 - 1) - tickHeight / 2.0F, 4.0F, tickHeight, color, 2.0F);
          }
       }
-      renderer.drawRoundedRect(context, (float)(handleX - 12), (float)(y + 4), 24.0F, 24.0F, Colors.WHITE, 12.0F);
+      Glass.control(context, (float)(handleX - 12), (float)(y + 4), 24.0F, 24.0F, 12.0F, Glass.Style.LIGHT, 1.0F);
       if (fillProgress > 0.02F) {
          renderer.drawRoundedRect(
             context, (float)handleX - TOUCH_TARGET_HOVER / 2.0F * fillProgress, (float)(y + 16) - TOUCH_TARGET_HOVER / 2.0F * fillProgress,

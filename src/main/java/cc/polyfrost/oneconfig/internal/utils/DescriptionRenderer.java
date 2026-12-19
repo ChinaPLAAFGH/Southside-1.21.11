@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.internal.utils;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.EaseOutQuad;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -98,9 +99,8 @@ public class DescriptionRenderer {
         int returnValue;
         if (warningDescription != null) {
             returnValue = (int) (88f + 3f + (textHeight - 32f));
-            nanoVGHelper.drawRoundedRect(vg, x - 1f, y - 42f - 47f - (textHeight - 32f), textWidth + 70f, returnValue, Colors.GRAY_700, 8f);
-            nanoVGHelper.drawRoundedRect(vg, x - 1f, y - 42f - 47f - (textHeight - 32f), textWidth + 70f, returnValue, ColorUtils.getColor(204, 204, 204, 25), 8f);
-            nanoVGHelper.drawRoundedRect(vg, x, y - 42f - 46f - (textHeight - 32f), textWidth + 68f, returnValue - 2f, Colors.GRAY_700, 8f);
+            Glass.panel(vg, x, y - 42f - 46f - (textHeight - 32f), textWidth + 68f, returnValue - 2f,
+                    8.0F, Glass.Style.DARK, 1.0F, 10.0F);
 
             nanoVGHelper.drawSvg(vg, SVGs.WARNING, x + 16, y - 30f - (warningBounds[3] - warningBounds[1] - 16f), 20f, 20f, ColorUtils.getColor(223, 51, 39));
             nanoVGHelper.drawWrappedString(vg, warningDescription, x + 52, y - 19f - (warningBounds[3] - warningBounds[1] - 16f), 400, ColorUtils.getColor(223, 51, 39), 16, 1f, Fonts.defaultFont);
@@ -111,9 +111,8 @@ public class DescriptionRenderer {
             nanoVGHelper.drawWrappedString(vg, description, x + 52, y - 3f - 45f - (textHeight - 16f), 400, Colors.WHITE_80, 16, 1f, Fonts.defaultFont);
         } else {
             returnValue = (int) (44f + 2f + (textHeight - 16f));
-            nanoVGHelper.drawRoundedRect(vg, x - 1f, y - 42f - 1f - (textHeight - 16f), textWidth + 70f, returnValue, Colors.GRAY_700, 8f);
-            nanoVGHelper.drawRoundedRect(vg, x - 1f, y - 42f - 1f - (textHeight - 16f), textWidth + 70f, returnValue, ColorUtils.getColor(204, 204, 204, 25), 8f);
-            nanoVGHelper.drawRoundedRect(vg, x, y - 42f - (textHeight - 16f), textWidth + 68f, returnValue - 2f, Colors.GRAY_700, 8f);
+            Glass.panel(vg, x, y - 42f - (textHeight - 16f), textWidth + 68f, returnValue - 2f,
+                    8.0F, Glass.Style.DARK, 1.0F, 10.0F);
             nanoVGHelper.drawSvg(vg, (icon == null ? SVGs.INFO_ARROW : icon), x + 16, y - 30f - (textHeight - 16f), 20f, 20f, Colors.WHITE_80);
             nanoVGHelper.drawWrappedString(vg, description, x + 52, y - 19 - (textHeight - 16f), 400, Colors.WHITE_80, 16, 1f, Fonts.defaultFont);
         }

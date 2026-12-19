@@ -12,7 +12,7 @@ import dev.southside.module.Category;
 import dev.southside.module.Module;
 import dev.southside.orbit.EventHandler;
 import dev.southside.utils.anim.SmoothFloat;
-import dev.southside.utils.color.GradientUtil;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import java.nio.IntBuffer;
 import java.util.EnumMap;
@@ -99,10 +99,8 @@ public class TabGUI extends Module {
    }
 
    private static void drawPanel(long vg, float tickDelta, BackdropSampler panel) {
-      NanoVGHelper.INSTANCE.drawDropShadow(
-         vg, panel.x, panel.y, panel.width, panel.height, 4.0F, 4.0F, 0.0F, PANEL_SHADOW
-      );
-      panel.draw(vg, tickDelta);
+      Glass.panel(vg, panel.x, panel.y, panel.width, panel.height, 4.0F,
+         Glass.Style.DARK, 1.0F, 10.0F);
    }
 
    private static void drawSelector(long vg, float x, float y, float width) {
@@ -231,22 +229,12 @@ public class TabGUI extends Module {
    }
 
    private static final class BackdropSampler {
-      private Color top = Color.BLACK;
-      private Color bottom = Color.BLACK;
-      private Color previousTop = Color.BLACK;
-      private Color previousBottom = Color.BLACK;
-      private IntBuffer pixels;
       private int x;
       private int y;
       private int width;
       private int height;
 
-      private boolean sampleDue = true;
-
       private void beginTick() {
-         sampleDue = true;
-         previousTop = top;
-         previousBottom = bottom;
       }
 
       private void prepare(float panelX, float panelWidth, int rows) {
@@ -254,74 +242,6 @@ public class TabGUI extends Module {
          y = (int)(SCALE * 50.0F);
          width = (int)(SCALE * panelWidth);
          height = (int)(SCALE * ROW_HEIGHT * rows);
-         if (sampleDue && !(mc.screen instanceof ChatScreen)) {
-            sampleBackground();
-            sampleDue = false;
-         }
-      }
-
-      private void draw(long vg, float tickDelta) {
-         float progress = Mth.clamp(tickDelta, 0.0F, 1.0F);
-         NanoVGHelper.INSTANCE.drawGradientRect(
-            vg, x, y, width, height, interpolate(previousTop, top, progress).getRGB(),
-            interpolate(previousBottom, bottom, progress).getRGB(), NanoVGHelper.GradientDirection.DOWN
-         );
-      }
-
-      private void sampleBackground() {
-         var target = mc.getMainRenderTarget();
-         int framebufferWidth = target.width;
-         int framebufferHeight = target.height;
-         int left = Mth.clamp(x, 0, framebufferWidth);
-         int topEdge = Mth.clamp(y, 0, framebufferHeight);
-         int right = Mth.clamp(x + width, 0, framebufferWidth);
-         int bottomEdge = Mth.clamp(y + height, 0, framebufferHeight);
-         int sampleWidth = right - left;
-         int sampleHeight = bottomEdge - topEdge;
-         if (sampleWidth <= 0 || sampleHeight <= 0) {
-            return;
-         }
-
-         // Only the endpoints of the top and bottom rows contribute to the gradient.
-         if (pixels == null || pixels.capacity() < sampleWidth) pixels = BufferUtils.createIntBuffer(sampleWidth);
-         pixels.clear().limit(sampleWidth);
-         int previousRead = GL11.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
-         int previousDraw = GL11.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
-         int previousAlignment = GL11.glGetInteger(GL11.GL_PACK_ALIGNMENT);
-         Color sampledTop, sampledBottom;
-         try {
-            GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, OpenGlTargets.framebuffer(target));
-            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
-            sampledTop = readRow(left, framebufferHeight - 1 - topEdge, sampleWidth);
-            sampledBottom = sampleHeight == 1 ? sampledTop : readRow(left, framebufferHeight - bottomEdge, sampleWidth);
-         } finally {
-            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, previousAlignment);
-            GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, previousDraw);
-            GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, previousRead);
-         }
-         top = approach(top, sampledTop);
-         bottom = approach(bottom, sampledBottom);
-      }
-
-      private Color readRow(int left, int row, int width) {
-         GL11.glReadPixels(left, row, width, 1, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
-         return GradientUtil.mixHalf(new Color(pixels.get(0)), new Color(pixels.get(width - 1)));
-      }
-
-      private static Color approach(Color current, Color target) {
-         return new Color(
-            current.getRed() + (target.getRed() - current.getRed()) / 5,
-            current.getGreen() + (target.getGreen() - current.getGreen()) / 5,
-            current.getBlue() + (target.getBlue() - current.getBlue()) / 5
-         );
-      }
-
-      private static Color interpolate(Color previous, Color current, float progress) {
-         return new Color(
-            (int) Mth.lerpInt(progress, previous.getRed(), current.getRed()),
-            (int) Mth.lerpInt(progress, previous.getGreen(), current.getGreen()),
-            (int) Mth.lerpInt(progress, previous.getBlue(), current.getBlue())
-         );
       }
    }
 }

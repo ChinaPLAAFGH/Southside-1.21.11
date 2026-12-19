@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.southside.gui.animation.AnimatedFloat;
 import dev.southside.module.impl.client.Theme;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -49,8 +50,7 @@ public class PlusTargetRenderer {
       float lineHeight = renderer.getTextHeight(vg, fontSize, Fonts.SEMIBOLD);
       float width = padding * 2.0F + textWidth + 40.0F * scale;
       float height = 40.0F * scale;
-      renderer.drawRoundedRect(vg, x, top, width, height, new Color(0, 0, 0, 100).getRGB(), 8.0F * scale);
-      renderer.drawDropShadow(vg, x, top, width, height, 10.0F, 0.01F, 8.0F * scale, new Color(0, 0, 0, 80));
+      Glass.panel(vg, x, top, width, height, 8.0F * scale, Glass.Style.DARK, 1.0F, 10.0F);
       float textX = x + padding + 40.0F * scale;
       float textY = top + padding + lineHeight / 2.0F;
       renderer.drawText(vg, text, textX, textY, Theme.getColor(0).getRGB(), fontSize, Fonts.SEMIBOLD);

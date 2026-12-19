@@ -6,6 +6,7 @@ import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import dev.southside.Southside;
 import dev.southside.mixin.hud.InGameHudAccessor;
 import dev.southside.module.impl.render.ScoreBoard;
+import dev.southside.utils.render.Glass;
 import dev.southside.utils.text.NameProtectManager;
 import java.lang.ref.WeakReference;
 import net.minecraft.client.gui.Font;
@@ -105,27 +106,17 @@ public class ScoreboardElement extends LayoutHud<ScoreboardElement.ScoreboardLay
 
    private void drawBackground(GuiGraphics context, float x, float y, float width, float height, float scale, boolean vanilla) {
       NanoVGHelper renderer = NanoVGHelper.INSTANCE;
-      if (vanilla || isSimpleStyle()) {
-         var pose = context.pose();
-         pose.pushMatrix();
-         try {
-            pose.translate(x, y);
-            pose.scale(scale, scale);
-            context.fill(0, 0, (int)width, (int)height, vanilla ? 0x50000000 : 0xB4000000);
-            context.fill(0, 0, (int)width, (int)(vanilla ? ROW_HEIGHT : HEADER_HEIGHT), vanilla ? 0x60303030 : 0x20FFFFFF);
-         } finally {
-            pose.popMatrix();
+      renderer.setupAndDraw(true, vg -> {
+         float panelWidth = width * scale;
+         float panelHeight = height * scale;
+         float radius = vanilla ? 0.0F : 5.0F * scale;
+         Glass.panel(vg, x, y, panelWidth, panelHeight, radius, Glass.Style.DARK, 1.0F,
+            vanilla ? 2.0F : 6.0F * scale);
+         if (!vanilla) {
+            renderer.drawRoundedRectVaried(vg, x, y, panelWidth, HEADER_HEIGHT * scale,
+               0x24FFFFFF, radius, radius, 0.0F, 0.0F);
          }
-      } else {
-         int backgroundColor = client.options.getBackgroundColor(0.3F);
-         int headerColor = client.options.getBackgroundColor(0.4F);
-         renderer.setupAndDraw(true, vg -> {
-            float radius = 5.0F * scale;
-            renderer.drawRoundedRect(vg, x, y, width * scale, height * scale, backgroundColor, radius);
-            renderer.drawRoundedRectVaried(vg, x, y, width * scale, HEADER_HEIGHT * scale,
-               headerColor, radius, radius, 0.0F, 0.0F);
-         });
-      }
+      });
    }
 
    private void drawContents(GuiGraphics context, ScoreboardLayout layout, float x, float y, float scale, boolean vanilla) {

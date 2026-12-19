@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import dev.southside.input.TextInputManager;
 import dev.southside.input.TextInputTarget;
+import dev.southside.utils.render.Glass;
 import dev.southside.mixin.accessors.TextFieldWidgetAccessor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -39,8 +40,9 @@ final class MenuTextField {
             if (advances[cursor] < offset) offset = advances[cursor];
             offset = Math.max(0, Math.min(offset, Math.max(0, advances[text.length()] - innerWidth)));
             float x = field.getX(), y = field.getY(), height = field.getHeight();
-            renderer.drawRoundedRect(vg, x, y, field.getWidth(), height, Colors.GRAY_800_95, 7);
-            if (field.isFocused()) renderer.drawHollowRoundRect(vg, x, y, field.getWidth(), height, Colors.PRIMARY_500, 7, 1);
+            Glass.control(vg, x, y, field.getWidth(), height, 8.0F,
+                    field.isFocused() ? Glass.Style.DARK : Glass.Style.SUBTLE, 1.0F);
+            if (field.isFocused()) Glass.stroke(vg, x, y, field.getWidth(), height, 8.0F, Colors.PRIMARY_500, 1.0F);
             NanoVG.nvgIntersectScissor(vg, x + 8, y + 2, field.getWidth() - 16, height - 4);
             float start = x + 10 - offset;
             if (field.isFocused() && cursor != selected) {

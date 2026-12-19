@@ -1,5 +1,6 @@
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -74,10 +75,8 @@ public class ConfigDropdown extends BasicOption {
       }
 
       renderer.setAlpha(nvgContext, 1.0F);
-      renderer.drawRoundedRect(nvgContext, contentX, y + 40, width,
-         Math.min(this.options.size(), 10) * 32 + 8, Colors.GRAY_700, 12.0F);
-      renderer.drawHollowRoundRect(nvgContext, contentX - 1, y + 39, width + 2,
-         Math.min(this.options.size(), 10) * 32 + 10, new Color(204, 204, 204, 77).getRGB(), 12.0F, 1.0F);
+      Glass.panel(nvgContext, contentX, y + 40, width,
+         Math.min(this.options.size(), 10) * 32 + 8, 12.0F, Glass.Style.DARK, 1.0F, 12.0F);
       ScissorHelper scissors = ScissorHelper.INSTANCE;
       Scissor clip = null;
       if (this.options.size() > 10) {
@@ -135,9 +134,9 @@ public class ConfigDropdown extends BasicOption {
          int color = Colors.WHITE_80;
          boolean hovered = renderContext.isAreaHovered(x, rowY, narrow ? 252.0F : 640.0F, narrow ? 32.0F : 36.0F, true);
          if (hovered && Platform.getMousePlatform().isButtonDown(0)) {
-            renderer.drawRoundedRect(nvgContext, x + 4, rowY + 2.0F, width - 8, 28.0F, Colors.PRIMARY_700_80, 8.0F);
+            Glass.control(nvgContext, x + 4, rowY + 2.0F, width - 8, 28.0F, 8.0F, Glass.Style.ACCENT, 0.8F);
          } else if (hovered) {
-            renderer.drawRoundedRect(nvgContext, x + 4, rowY + 2.0F, width - 8, 28.0F, Colors.PRIMARY_700, 8.0F);
+            Glass.control(nvgContext, x + 4, rowY + 2.0F, width - 8, 28.0F, 8.0F, Glass.Style.ACCENT, 1.0F);
             color = Colors.WHITE;
          }
          if (narrow) {
@@ -226,10 +225,11 @@ public class ConfigDropdown extends BasicOption {
             renderer.setAlpha(nvgContext, 0.8F);
          }
          int color = this.backgroundColor.getColor(hovered, hovered && Platform.getMousePlatform().isButtonDown(0));
-         renderer.drawRoundedRect(nvgContext, contentX, y, width, 32.0F, color, 12.0F);
+         Glass.control(nvgContext, contentX, y, width, 32.0F, 12.0F,
+            hovered ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
          renderer.drawText(nvgContext, this.originalOptions[selectedIndex], contentX + 12, y + 16, Colors.WHITE_80, 14.0F, Fonts.defaultFont);
-         renderer.drawRoundedRect(nvgContext, contentX + width - 28, y + 4, 24.0F, 24.0F,
-            this.atomColor.getColor(hovered, false), 8.0F);
+         Glass.control(nvgContext, contentX + width - 28, y + 4, 24.0F, 24.0F, 8.0F,
+            Glass.Style.SUBTLE, 1.0F);
          renderer.drawSvg(nvgContext, SVGs.DROPDOWN_LIST, contentX + width - 28, y + 4, 24.0F, 24.0F);
          renderer.setAlpha(nvgContext, 1.0F);
       }

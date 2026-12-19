@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.renderer.font.Font;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.southside.gui.animation.AnimatedFloat;
+import dev.southside.utils.render.Glass;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -66,8 +67,8 @@ public class SouthsideTargetRenderer {
       updateBlockHistory();
 
       float radius = 3.0F * scale;
-      renderer.drawRoundedRect(vg, x, renderY, width, mainHeight, 0x96000000, radius);
-      renderer.drawRoundedRect(vg, x, footerY, width, footerHeight, 0x96000000, radius);
+      Glass.panel(vg, x, renderY, width, mainHeight, radius, Glass.Style.DARK, 1.0F, 4.0F * scale);
+      Glass.panel(vg, x, footerY, width, footerHeight, radius, Glass.Style.DARK, 1.0F, 0.0F);
       float padding = 6.0F * scale;
       float headX = x + 5.0F * scale;
       float contentX = headX + 24.0F * scale + padding;

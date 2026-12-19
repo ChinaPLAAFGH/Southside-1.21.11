@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
@@ -78,14 +79,17 @@ public class ConfigCheckbox extends BasicOption {
 
         nanoVGHelper.drawText(vg, name, x + 32, y + 17, nameColor, 14f, Fonts.defaultFont);
 
-        nanoVGHelper.drawRoundedRect(vg, x, y + 4, 24, 24, color.getColor(hover, hover && Platform.getMousePlatform().isButtonDown(0)), 6f);
-        nanoVGHelper.drawHollowRoundRect(vg, x, y + 4, 23.5f, 23.5f, Colors.GRAY_300, 6f, 1f);        // the 0.5f is to make it look better ok
+        Glass.control(vg, x, y + 4, 24, 24, 6f, (hover || toggled) ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
+        Glass.stroke(vg, x, y + 4, 23.5f, 23.5f, 6f, toggled ? Colors.PRIMARY_500 : 0x4DFFFFFF, 1.0F);
 
-        nanoVGHelper.drawRoundedRect(vg, x, y + 4, 24, 24, ColorUtils.setAlpha(Colors.PRIMARY_500, (int) (percentOn * 255)), 6f);
+        if (percentOn > 0.01F) {
+            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y + 4, 24, 24,
+                    ColorUtils.setAlpha(Colors.PRIMARY_500, (int) (percentOn * 255)), 6f);
+        }
         nanoVGHelper.drawSvg(vg, SVGs.CHECKBOX_TICK, x, y + 4, 24, 24, new Color(1f, 1f, 1f, percentOn).getRGB());
 
         if (toggled && hover)
-            nanoVGHelper.drawHollowRoundRect(vg, x - 1, y + 3, 24, 24, Colors.PRIMARY_600, 6f, 2f);
+            Glass.stroke(vg, x - 1, y + 3, 24, 24, 6f, Colors.PRIMARY_500, 2f);
         nanoVGHelper.setAlpha(vg, 1f);
     }
 

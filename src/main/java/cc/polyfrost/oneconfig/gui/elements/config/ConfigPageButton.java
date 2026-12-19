@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -77,7 +78,8 @@ public class ConfigPageButton extends BasicOption {
          renderer.setAlpha(context, 0.5F);
       }
       boolean pressed = hovered && Platform.getMousePlatform().isButtonDown(0);
-      renderer.drawRoundedRect(context, (float)(x - 16), (float)y, 1024.0F, (float)height, this.backgroundColor.getColor(hovered, pressed), 20.0F);
+      Glass.panel(context, (float)(x - 16), (float)y, 1024.0F, (float)height, 20.0F,
+              (hovered || pressed) ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F, hovered ? 10.0F : 0.0F);
       renderer.drawText(context, this.name, (float)(x + 10), (float)(y + 32), Colors.WHITE_90, 24.0F, Fonts.defaultFont);
       if (!this.description.isEmpty()) {
          renderer.drawText(context, this.description, (float)(x + 10), (float)(y + 70), Colors.WHITE_90, 14.0F, Fonts.defaultFont);

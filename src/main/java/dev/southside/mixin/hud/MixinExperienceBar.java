@@ -1,5 +1,6 @@
 package dev.southside.mixin.hud;
-import dev.southside.Southside;
+
+import dev.southside.utils.render.Glass;import dev.southside.Southside;
 import dev.southside.module.impl.render.HUD;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import net.minecraft.client.Minecraft;
@@ -21,7 +22,7 @@ public abstract class MixinExperienceBar {
          int x = graphics.guiWidth() / 2 - 91, y = graphics.guiHeight() - 32;
          NanoVGHelper renderer = NanoVGHelper.INSTANCE;
          renderer.setupAndDraw(true, vg -> {
-            renderer.drawRoundedRect(vg, x, y, 182.0F, 4.0F, 0xFF333333, 1.0F);
+            Glass.control(vg, x, y, 182.0F, 4.0F, 2.0F, Glass.Style.DARK, 1.0F);
             if (fill > 0) renderer.drawRoundedRect(vg, x, y, fill, 3.0F, 0xFF55CC55, 1.0F);
          });
       }

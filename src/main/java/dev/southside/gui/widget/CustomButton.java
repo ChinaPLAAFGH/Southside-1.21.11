@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import cc.polyfrost.oneconfig.renderer.scissor.ScissorHelper;
 import cc.polyfrost.oneconfig.utils.color.ColorPalette;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,11 +54,12 @@ public final class CustomButton extends AbstractButton {
       float cornerRadius = this.height * 0.22F;
       int edgeMaskWidth = Math.max(6, Math.round(this.height * 0.3F));
       boolean hovered = isMouseOver(this.getX(), this.getY(), this.width, this.height, mouseX, mouseY);
-      int backgroundColor = this.getBackgroundColor(hovered);
+      Glass.Style style = hovered || this.isFocused() ? Glass.Style.ACCENT : Glass.Style.DARK;
+      float backgroundAlpha = this.active ? 1.0F : 0.55F;
       int textColor = this.active ? new Color(255, 255, 255, 190).getRGB() : new Color(255, 255, 255, 90).getRGB();
       renderer.setupAndDraw(true, vg -> {
          float textWidth = renderer.getTextWidth(vg, this.getMessage().getString(), fontSize, Fonts.REGULAR);
-         renderer.drawRoundedRect(vg, this.getX(), this.getY(), this.width, this.height, backgroundColor, cornerRadius);
+         Glass.control(vg, this.getX(), this.getY(), this.width, this.height, cornerRadius, style, backgroundAlpha);
          switch (this.alignment) {
             case LEFT:
                renderer.drawText(
@@ -65,7 +67,7 @@ public final class CustomButton extends AbstractButton {
                   textColor, fontSize, Fonts.REGULAR
                );
                scissors.scissor(vg, this.getX(), this.getY(), edgeMaskWidth, this.height);
-               renderer.drawRoundedRect(vg, this.getX(), this.getY(), this.width, this.height, backgroundColor, cornerRadius);
+               Glass.control(vg, this.getX(), this.getY(), this.width, this.height, cornerRadius, style, backgroundAlpha);
                scissors.clearScissors(vg);
                break;
             case CENTER:
@@ -80,7 +82,7 @@ public final class CustomButton extends AbstractButton {
                   this.getY() + this.height / 2.0F, textColor, fontSize, Fonts.REGULAR
                );
                scissors.scissor(vg, this.getX() + this.width - edgeMaskWidth, this.getY(), edgeMaskWidth, this.height);
-               renderer.drawRoundedRect(vg, this.getX(), this.getY(), this.width, this.height, backgroundColor, cornerRadius);
+               Glass.control(vg, this.getX(), this.getY(), this.width, this.height, cornerRadius, style, backgroundAlpha);
                scissors.clearScissors(vg);
          }
       });

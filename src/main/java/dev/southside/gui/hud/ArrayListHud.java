@@ -16,6 +16,7 @@ import dev.southside.module.Category;
 import dev.southside.module.Module;
 import dev.southside.module.impl.client.Watermark;
 import dev.southside.utils.render.ChromaJS;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -429,10 +430,11 @@ public class ArrayListHud extends Hud {
             topLeft = topRight = bottomLeft = bottomRight = 3.0F;
          }
          if (roundBackground.getValue()) {
-            renderer.drawRoundedRectVaried(vg, backgroundX, y, width, height, 0x64202020,
-               topLeft, topRight, bottomRight, bottomLeft);
+            Glass.tile(vg, backgroundX, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
+               Glass.Style.DARK, 1.0F);
          } else {
-            renderer.drawRect(vg, backgroundX, y, width, height, 0x64202020);
+            Glass.tile(vg, backgroundX, y, width, height, 0.0F, 0.0F, 0.0F, 0.0F,
+               Glass.Style.DARK, 1.0F);
          }
       }
    }

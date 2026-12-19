@@ -1,5 +1,6 @@
 package dev.southside.module.impl.render;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.options.impl.Dropdown;
 import cc.polyfrost.oneconfig.config.options.impl.Slider;
 import cc.polyfrost.oneconfig.config.options.impl.Switch;
@@ -210,7 +211,10 @@ public class NameTags extends Module {
       float healthWidth = width * tag.ratio;
       float lineHeight = tag.lineHeight;
       float textY = PANEL_TOP + (((retro ? 60.0F : 52.5F) - 30.0F) / 2.0F + lineHeight / 2.0F);
-      if (backgroundGlow.getValue()) {
+      if (!retro) {
+         Glass.panel(context, left, PANEL_TOP, width, PANEL_HEIGHT, CORNER_RADIUS,
+            Glass.Style.DARK, 1.0F, backgroundGlow.getValue() ? 10.0F : 0.0F);
+      } else if (backgroundGlow.getValue()) {
          renderer.drawDropShadow(context, left, PANEL_TOP, width, PANEL_HEIGHT,
             10.0F, 0.0F, CORNER_RADIUS, PANEL_BACKGROUND);
       }
@@ -225,7 +229,6 @@ public class NameTags extends Module {
                name, health, 0x7FFFFFFF, Color.BLACK.getRGB());
          }
       } else {
-         renderer.drawRoundedRect(context, left, PANEL_TOP, width, PANEL_HEIGHT, PANEL_BACKGROUND.getRGB(), CORNER_RADIUS);
          if (healthWidth > 0.0F) {
             NanoVG.nvgSave(context);
             try {
@@ -266,14 +269,8 @@ public class NameTags extends Module {
       float height = lineHeight + 20.0F;
       float left = -width / 2.0F;
       float top = -height / 2.0F;
-      if (summer) {
-         if (backgroundGlow.getValue()) {
-            renderer.drawDropShadow(context, left, top, width, height, 10.0F, 0.0F, CORNER_RADIUS, SUMMER_BACKGROUND);
-         }
-         renderer.drawRoundedRect(context, left, top, width, height, SUMMER_BACKGROUND.getRGB(), CORNER_RADIUS);
-      } else {
-         renderer.drawRect(context, left, top, width, height, 0xB4000000);
-      }
+      Glass.panel(context, left, top, width, height, CORNER_RADIUS, Glass.Style.DARK, 1.0F,
+         backgroundGlow.getValue() ? 10.0F : 0.0F);
       float textY = top + 10.0F + lineHeight / 2.0F;
       float textX = left + 10.0F;
       renderer.drawTextWithFormatting(context, name, textX, textY, Color.WHITE.getRGB(), 13.0F, Fonts.SEMIBOLD);

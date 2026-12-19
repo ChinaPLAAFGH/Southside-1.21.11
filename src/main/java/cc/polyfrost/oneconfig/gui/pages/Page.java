@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.pages;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.OneConfigGui;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
@@ -154,8 +155,8 @@ public abstract class Page {
         if (limit > 0) {
             scrollBarY = y + scissorOffset - scroll / limit * travel;
             boolean scrollTimePeriod = System.currentTimeMillis() - scrollTime < 1000;
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x + width - 8, scrollBarY, 4, scrollBarLength,
-                    colorAnimation.getColor(scrollHover || scrollTimePeriod, dragging), 4f);
+            Glass.control(vg, x + width - 8, scrollBarY, 4, scrollBarLength, 4.0F,
+                    (scrollHover || dragging || scrollTimePeriod) ? Glass.Style.LIGHT : Glass.Style.SUBTLE, 1.0F);
         }
     }
 

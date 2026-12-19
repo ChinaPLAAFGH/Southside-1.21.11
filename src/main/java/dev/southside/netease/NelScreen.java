@@ -1,5 +1,6 @@
 package dev.southside.netease;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.GuiNotifications;
 import cc.polyfrost.oneconfig.gui.animations.Animation;
 import cc.polyfrost.oneconfig.gui.animations.EaseOutExpo;
@@ -118,16 +119,11 @@ public final class NelScreen extends Screen implements BlurScreen {
             renderer.setAlpha(vg, alpha);
             NanoVG.nvgTranslate(vg, originX, originY);
             NanoVG.nvgScale(vg, scale, scale);
-            renderer.drawDropShadow(vg, 0, 0, 1280, 800, 64, 0, 20);
-            var scissors = ScissorHelper.INSTANCE;
-            var left = scissors.scissor(vg, 0, 0, 224, 800);
-            renderer.fillRoundedRect(vg, 0, 0, 244, 800, -233499113, 20);
-            scissors.resetScissor(vg, left);
-            var right = scissors.scissor(vg, 224, 0, 1056, 800);
-            renderer.fillRoundedRect(vg, 204, 0, 1076, 800, -15395305, 20);
-            scissors.resetScissor(vg, right);
-            renderer.drawLine(vg, 224, 72, 1280, 72, 1, -14539994);
-            renderer.drawLine(vg, 224, 0, 222, 800, 1, -14539994);
+            Glass.panel(vg, 0, 0, 1280, 800, 20.0F, Glass.Style.DARK, 1.0F, 22.0F);
+            Glass.panelVarying(vg, 0, 0, 244, 800, 20.0F, 0.0F, 0.0F, 20.0F,
+                    Glass.Style.SUBTLE, 0.9F, 0.0F);
+            renderer.drawLine(vg, 244, 72, 1280, 72, 1, 0x33FFFFFF);
+            renderer.drawLine(vg, 244, 72, 244, 800, 1, 0x33FFFFFF);
             renderer.drawSvg(vg, SVGs.SOUTHSIDE, 27, 18, 40, 40);
             renderer.drawText(vg, "SOUTHSIDE", 67, 34, -1, 16, Fonts.BOLD);
             renderer.drawText(vg, "Open Codexus", 67, 50, Integer.MAX_VALUE, 12, Fonts.REGULAR);
@@ -137,7 +133,6 @@ public final class NelScreen extends Screen implements BlurScreen {
             drawPages(vg);
             drawLoading(vg);
             GuiNotifications.INSTANCE.draw(vg, 752, 792, input);
-            scissors.clearScissors(vg);
             renderer.setAlpha(vg, 1);
         });
         input.released = false;
@@ -178,7 +173,7 @@ public final class NelScreen extends Screen implements BlurScreen {
         NanoVG.nvgTranslate(vg, 640, 35);
         NanoVG.nvgScale(vg, eased, eased);
         NanoVG.nvgTranslate(vg, -640, -35);
-        renderer.fillRoundedRect(vg, 490, 10, 300, 50, ColorPalette.PRIMARY.getNormalColor(), 25);
+        Glass.control(vg, 490, 10, 300, 50, 25.0F, Glass.Style.ACCENT, 1.0F);
         if (busy) renderer.drawSpinner(vg, 517.5F, 35, 12.5F, 3);
         renderer.drawCenteredText(vg, progress, 640, 35, -1, 18, Fonts.REGULAR);
         NanoVG.nvgRestore(vg);

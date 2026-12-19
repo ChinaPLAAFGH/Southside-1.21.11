@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
 import cc.polyfrost.oneconfig.gui.animations.EaseOutQuad;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -79,7 +80,7 @@ public class Dropdown extends BasicButton {
             if (anim != null) {
                 final float val = anim.get();
                 rotation = val / ((opts.size() - 1) * fontSize * 2) * 180;
-                nanoVGHelper.drawRoundedRect(vg, x, y + height, optsWidth, val, colorPalette == ColorPalette.TERTIARY ? ColorPalette.SECONDARY.getNormalColor() : currentColor, 8);
+                Glass.control(vg, x, y + height, optsWidth, val, 8.0F, Glass.Style.DARK, 1.0F);
                 if (anim.isFinished() && !anim.isReversed() && toggled) {
                     float i = y + height;
                     int index = 0;
@@ -93,7 +94,8 @@ public class Dropdown extends BasicButton {
 
                         final boolean hovered = inputHandler.isAreaHovered(x, i, optsWidth, 24);
                         final boolean clicked = hovered && inputHandler.isClicked(true);
-                        nanoVGHelper.drawRoundedRect(vg, x, i, optsWidth, fontSize * 2, anim.getColor(hovered, clicked), 8);
+                        Glass.control(vg, x, i, optsWidth, fontSize * 2, 8.0F,
+                                (hovered || clicked) ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
                         nanoVGHelper.drawText(vg, s, x + xPadding, i + fontSize, Colors.WHITE_90, fontSize, Fonts.REGULAR);
                         if (clicked) {
                             selected = index;

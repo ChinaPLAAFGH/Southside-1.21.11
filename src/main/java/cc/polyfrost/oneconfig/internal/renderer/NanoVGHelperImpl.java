@@ -124,6 +124,7 @@ public final class NanoVGHelperImpl implements NanoVGHelper {
          org.lwjgl.opengl.GL33C.glBindSampler(0, 0);
          NanoVG.nvgSave(context);
          try {
+            dev.southside.utils.render.GlassBackdrop.setCanvasSize(width, height);
             NanoVG.nvgBeginFrame(context, width, height, pixelRatio);
             try {
                drawCallback.accept(context);

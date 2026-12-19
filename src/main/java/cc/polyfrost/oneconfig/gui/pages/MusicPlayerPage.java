@@ -1,5 +1,6 @@
 package cc.polyfrost.oneconfig.gui.pages;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.elements.BasicButton;
 import cc.polyfrost.oneconfig.gui.elements.Slider;
 import cc.polyfrost.oneconfig.gui.elements.text.TextInputField;
@@ -88,7 +89,7 @@ public class MusicPlayerPage extends Page {
         if (loginView) {
             drawLoginCard(vg, x, y, input);
         } else {
-            nvg.drawRoundedRect(vg, x, y, COVER, COVER, Colors.GRAY_700, 12f);
+            Glass.panel(vg, x, y, COVER, COVER, 12f, Glass.Style.DARK, 1.0F, 8.0F);
             Image cover = song == null ? null : ImageCache.cover(song.coverUrl());
             if (cover != null) nvg.drawRoundImage(vg, cover, x, y, COVER, COVER, 12f);
             else nvg.drawSvg(vg, SVGs.Media.MUSIC, x + COVER / 2f - 18f, y + COVER / 2f - 18f,
@@ -161,7 +162,7 @@ public class MusicPlayerPage extends Page {
 
     private void drawLoginCard(long vg, float x, float y, InputHandler input) {
         NanoVGHelper nvg = NanoVGHelper.INSTANCE;
-        nvg.drawRoundedRect(vg, x, y, COVER, COVER, Colors.GRAY_700, 12f);
+        Glass.panel(vg, x, y, COVER, COVER, 12f, Glass.Style.DARK, 1.0F, 8.0F);
         String title = "Scan to sign in";
         float titleWidth = nvg.getTextWidth(vg, title, 15f, Fonts.SEMIBOLD);
         nvg.drawText(vg, title, x + (COVER - titleWidth) / 2f, y + 36f, Colors.WHITE, 15f, Fonts.SEMIBOLD);
@@ -170,7 +171,7 @@ public class MusicPlayerPage extends Page {
         float size = 176f;
         float qx = x + (COVER - size) / 2f;
         float qy = y + 64f;
-        nvg.drawRoundedRect(vg, qx - 4f, qy - 4f, size + 8f, size + 8f, Colors.WHITE, 8f);
+        Glass.control(vg, qx - 4f, qy - 4f, size + 8f, size + 8f, 8f, Glass.Style.LIGHT, 1.0F);
         String key = controller.qrKey;
         if (key != null) {
             Image qr = ImageCache.cover(qrUrl(key));
@@ -199,12 +200,13 @@ public class MusicPlayerPage extends Page {
         boolean loading = controller.isLoadingSong(song.id());
         boolean current = loading || song.id().equals(MusicPlayer.INSTANCE.getCurrentId());
         if (current || hovered) {
-            nvg.drawRoundedRect(vg, x, y, width - 8f, height - 4f, current ? Colors.GRAY_700 : Colors.GRAY_850, 8f);
+            Glass.control(vg, x, y, width - 8f, height - 4f, 8f,
+                    current ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
         }
         if (current) nvg.drawRoundedRect(vg, x, y + 6f, 3f, height - 16f, Colors.PRIMARY_600, 1.5f);
         float thumbX = x + 8f;
         float thumbY = y + 2f;
-        nvg.drawRoundedRect(vg, thumbX, thumbY, 32f, 32f, Colors.GRAY_500, 4f);
+        Glass.control(vg, thumbX, thumbY, 32f, 32f, 4f, Glass.Style.DARK, 1.0F);
         Image thumb = ImageCache.thumbnail(song.coverUrl());
         if (thumb != null) nvg.drawRoundImage(vg, thumb, thumbX, thumbY, 32f, 32f, 4f);
         nvg.drawEllipsizedText(vg, song.title(), x + 52f, thumbY + 12f, width - 148f,

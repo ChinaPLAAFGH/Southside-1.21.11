@@ -1,5 +1,6 @@
 package dev.southside.module.impl.render;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.options.impl.Slider;
 import cc.polyfrost.oneconfig.config.options.impl.Switch;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
@@ -107,7 +108,7 @@ public class Detector extends Module {
          : distanceScale.getValue() ? (float)Math.max(0.5, 1.0 - distance * 0.01) : 1.0F;
       NanoVgPainter.scale(screen.x, screen.y, renderScale);
       try {
-         renderer.drawRoundedRect(context, left, top, width, height, 0x4C000000, 7.5F);
+         Glass.panel(context, left, top, width, height, 7.5F, Glass.Style.DARK, 1.0F, 6.0F);
          float y = top + 8.0F;
          for (String line : lines) {
             renderer.drawRawTextWithFormatting(context, line, left + 9.0F, y, -1, fontSize, FONT);

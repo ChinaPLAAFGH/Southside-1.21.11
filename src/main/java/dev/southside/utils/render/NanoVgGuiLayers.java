@@ -30,6 +30,7 @@ public final class NanoVgGuiLayers {
         while (layers.size() > Math.max(used, 8)) layers.removeLast().close();
         graphics = context;
         used = 0;
+        GlassBackdrop.invalidateFrame();
         return context;
     }
     public static void end() { graphics = null; }
@@ -47,6 +48,7 @@ public final class NanoVgGuiLayers {
         used++;
         var color = RenderSystem.outputColorTextureOverride;
         var depth = RenderSystem.outputDepthTextureOverride;
+        GlassBackdrop.captureIfNeeded();
         GlStateStack.push();
         RenderSystem.backupProjectionMatrix();
         RenderSystem.getModelViewStack().pushMatrix();
@@ -84,6 +86,7 @@ public final class NanoVgGuiLayers {
     public static void close() {
         end();
         layers.forEach(Layer::close); layers.clear(); used = 0;
+        GlassBackdrop.reset();
         if (projection != null) { projection.close(); projection = null; }
     }
     private static final class Layer {

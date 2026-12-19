@@ -3,6 +3,7 @@ package dev.southside.gui.hud.targethud;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import dev.southside.gui.animation.AnimatedFloat;
+import dev.southside.utils.render.Glass;
 import net.minecraft.client.player.AbstractClientPlayer;
 
 public class NewTargetRenderer {
@@ -27,9 +28,7 @@ public class NewTargetRenderer {
       float radius = 16.0F * scale;
       float padding = 18.0F * scale;
       NanoVGHelper renderer = NanoVGHelper.INSTANCE;
-      renderer.drawRoundedRect(vg, x, renderY, width, height, 0x33000000, radius);
-      renderer.drawRoundedRect(vg, x + scale, renderY + scale, width - 2.0F * scale,
-         height - 2.0F * scale, 0x2D08090E, radius - scale);
+      Glass.panel(vg, x, renderY, width, height, radius, Glass.Style.DARK, 1.0F, 10.0F * scale);
 
       float maxHealth = Math.max(player.getMaxHealth(), 1.0F);
       float healthRatio = Math.max(0.0F, Math.min(player.getHealth() / maxHealth, 1.0F));

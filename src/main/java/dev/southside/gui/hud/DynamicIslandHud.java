@@ -13,6 +13,7 @@ import dev.southside.module.impl.world.Scaffold;
 import dev.southside.music.ImageCache;
 import dev.southside.music.MusicController;
 import dev.southside.music.netease.NeteaseClient;
+import dev.southside.utils.render.Glass;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -181,10 +182,9 @@ public class DynamicIslandHud extends Hud {
       float centerY = y + half;
       renderer.drawDropShadow(vg, x, y, size, size, 10.0F * scale, 0.0F, half,
          new Color(37, 99, 235, 95));
-      renderer.drawDropShadow(vg, x, y, size, size, 8.0F * scale, 0.0F, half,
-         new Color(0, 0, 0, 70));
-      renderer.drawCircle(vg, centerX, centerY, half, ACCENT);
-      renderer.drawCircle(vg, centerX, centerY, Math.max(0.0F, half - 2.6F * scale), PILL_BG);
+      Glass.panel(vg, x, y, size, size, half, Glass.Style.DARK, 1.0F, 8.0F * scale);
+      renderer.drawHollowEllipse(vg, centerX, centerY, Math.max(0.0F, half - 1.0F * scale),
+         Math.max(0.0F, half - 1.0F * scale), ACCENT, 1.4F * scale);
 
       String countText = Integer.toString(getBlockCount(preview));
       float fontSize = countText.length() <= 3
@@ -197,14 +197,13 @@ public class DynamicIslandHud extends Hud {
       float width = TAB_WIDTH * scale;
       float height = TAB_HEIGHT * scale;
       float radius = height / 2.0F;
-      int border = mixColor(PILL_BORDER, TAB_ACTIVE_BORDER, active);
-      int fill = mixColor(PILL_BG, TAB_ACTIVE_BG, active);
       int text = mixColor(TEXT_SECONDARY, ACCENT_SOFT, active);
       if (active > 0.02F) {
          renderer.drawDropShadow(vg, x, y, width, height, 9.0F * scale, 0.0F, radius,
             new Color(37, 99, 235, Math.round(80.0F * active)));
       }
-      drawBorderedPanel(renderer, vg, x, y, width, height, radius, border, fill, scale);
+      Glass.panelTransition(vg, x, y, width, height, radius,
+         Glass.Style.DARK, Glass.Style.ACCENT, active, 1.0F, 9.0F * scale);
       renderer.drawCenteredText(vg, "TAB", x + width / 2.0F, y + height / 2.0F,
          text, 8.5F * scale, Fonts.SEMIBOLD);
    }
@@ -214,7 +213,7 @@ public class DynamicIslandHud extends Hud {
       float height = ROW_HEIGHT * scale;
       float radius = height / 2.0F;
       float centerY = y + height / 2.0F;
-      drawBorderedPanel(renderer, vg, x, y, width, height, radius, PILL_BORDER, PILL_BG, scale);
+      Glass.panel(vg, x, y, width, height, radius, Glass.Style.DARK, 1.0F, 8.0F * scale);
 
       String clientName = preview ? "LoveSense" : getClientName();
       String fpsText = (preview ? 853 : Math.max(0, client.getFps())) + " fps";
@@ -258,19 +257,19 @@ public class DynamicIslandHud extends Hud {
       float half = size / 2.0F;
       float centerX = x + half;
       float centerY = y + half;
-      renderer.drawDropShadow(vg, x, y, size, size, 8.0F * scale, 0.0F, half,
-         new Color(0, 0, 0, 70));
-      renderer.drawCircle(vg, centerX, centerY, half, PILL_BG);
-      renderer.drawHollowEllipse(vg, centerX, centerY, Math.max(0.0F, half - 1.0F * scale),
-         Math.max(0.0F, half - 1.0F * scale), PILL_BORDER, 0.8F * scale);
+      Glass.panel(vg, x, y, size, size, half, Glass.Style.DARK, 1.0F, 8.0F * scale);
 
       if (!preview) {
          Image cover = getCurrentCover();
          if (cover != null) {
             renderer.drawRoundImage(vg, cover, x, y, size, size, half);
+            renderer.drawHollowEllipse(vg, centerX, centerY, Math.max(0.0F, half - 1.0F * scale),
+               Math.max(0.0F, half - 1.0F * scale), 0x66BFDBFE, 0.9F * scale);
             return;
          }
       }
+      renderer.drawHollowEllipse(vg, centerX, centerY, Math.max(0.0F, half - 1.0F * scale),
+         Math.max(0.0F, half - 1.0F * scale), 0x66BFDBFE, 0.9F * scale);
 
       float iconSize = 15.0F * scale;
       renderer.drawSvg(vg, SVGs.Media.MUSIC, centerX - iconSize / 2.0F,
@@ -288,14 +287,7 @@ public class DynamicIslandHud extends Hud {
       float cardH = cardHeight * scale;
       float radius = CARD_RADIUS * scale;
 
-      renderer.drawDropShadow(vg, cardX, cardY, cardW, cardH, 16.0F * scale, 0.0F,
-         radius, new Color(15, 23, 42, Math.round(140.0F * alpha)));
-      renderer.drawRoundedRect(vg, cardX, cardY, cardW, cardH,
-         withAlpha(CARD_BORDER, alpha), radius);
-      float inset = Math.max(1.0F, 0.8F * scale);
-      renderer.drawRoundedRect(vg, cardX + inset, cardY + inset,
-         Math.max(0.0F, cardW - inset * 2.0F), Math.max(0.0F, cardH - inset * 2.0F),
-         withAlpha(CARD_BG, alpha), Math.max(0.0F, radius - inset));
+      Glass.panel(vg, cardX, cardY, cardW, cardH, radius, Glass.Style.DARK, alpha, 16.0F * scale);
 
       float paddingX = 14.0F * scale;
       float left = cardX + paddingX;
@@ -340,18 +332,6 @@ public class DynamicIslandHud extends Hud {
          renderer.drawText(vg, "还有 " + overflowPlayers + " 名玩家", left, footerY,
             withAlpha(TEXT_MUTED, alpha * footerReveal), 9.5F * scale, Fonts.REGULAR);
       }
-   }
-
-   private static void drawBorderedPanel(NanoVGHelper renderer, long vg, float x, float y,
-                                         float width, float height, float radius, int border,
-                                         int fill, float scale) {
-      renderer.drawDropShadow(vg, x, y, width, height, 8.0F * scale, 0.0F, radius,
-         new Color(0, 0, 0, 65));
-      renderer.drawRoundedRect(vg, x, y, width, height, border, radius);
-      float inset = Math.max(0.8F, 1.1F * scale);
-      renderer.drawRoundedRect(vg, x + inset, y + inset,
-         Math.max(0.0F, width - inset * 2.0F), Math.max(0.0F, height - inset * 2.0F),
-         fill, Math.max(0.0F, radius - inset));
    }
 
    private boolean playerListEnabled() {

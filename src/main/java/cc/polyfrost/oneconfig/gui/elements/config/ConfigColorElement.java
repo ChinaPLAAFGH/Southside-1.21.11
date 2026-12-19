@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.config;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.core.OneColor;
 import cc.polyfrost.oneconfig.config.elements.BasicOption;
 import cc.polyfrost.oneconfig.internal.assets.Colors;
@@ -81,7 +82,8 @@ public class ConfigColorElement extends BasicOption {
 
       renderer.drawText(nvgContext, this.name, x, y + 16, this.nameColor, 14.0F, Fonts.defaultFont);
       this.element.update(layoutX + 416, y, renderContext);
-      renderer.drawHollowRoundRect(nvgContext, layoutX + 415, y - 1, 64.0F, 32.0F, Colors.GRAY_300, 12.0F, 2.0F);
+      Glass.control(nvgContext, layoutX + 415, y - 1, 64.0F, 32.0F, 12.0F, Glass.Style.DARK, 1.0F);
+      Glass.stroke(nvgContext, layoutX + 415, y - 1, 64.0F, 32.0F, 12.0F, 0x4DFFFFFF, 1.5F);
       renderer.drawRoundImage(nvgContext, Images.ALPHA_GRID.filePath, layoutX + 420, y + 4,
          56.0F, 24.0F, 8.0F, this.getClass());
       renderer.drawRoundedRect(nvgContext, layoutX + 420, y + 4, 56.0F, 24.0F, color.getRGB(), 8.0F);

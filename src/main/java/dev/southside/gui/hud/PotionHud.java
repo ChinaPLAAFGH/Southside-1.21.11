@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.southside.gui.animation.AnimatedFloat;
 import dev.southside.module.impl.render.PotionEffects;
 import dev.southside.utils.MinecraftInstance;
+import dev.southside.utils.render.Glass;
 import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.world.effect.MobEffect;
@@ -176,15 +177,12 @@ public class PotionHud extends Hud {
                                   String duration, RowShape shape, int backgroundColor, int textColor) {
          float width = WIDTH * scale;
          float height = 36.5F * scale;
-         if (shape == RowShape.MIDDLE) {
-            renderer.drawRect(vg, x, rowY + scale, width, height, backgroundColor);
-         } else {
-            float radius = 5.0F * scale;
-            float topRadius = shape == RowShape.SINGLE || shape == RowShape.FIRST ? radius : 0.0F;
-            float bottomRadius = shape == RowShape.SINGLE || shape == RowShape.LAST ? radius : 0.0F;
-            renderer.drawRoundedRectVaried(vg, x, rowY + scale, width, height, backgroundColor,
-               topRadius, topRadius, bottomRadius, bottomRadius);
-         }
+         float radius = 5.0F * scale;
+         float topRadius = shape == RowShape.SINGLE || shape == RowShape.FIRST ? radius : 0.0F;
+         float bottomRadius = shape == RowShape.SINGLE || shape == RowShape.LAST ? radius : 0.0F;
+         Glass.Style style = (backgroundColor >>> 24) > 0x80 ? Glass.Style.LIGHT : Glass.Style.DARK;
+         Glass.panelVarying(vg, x, rowY + scale, width, height,
+            topRadius, topRadius, bottomRadius, bottomRadius, style, 1.0F, 0.0F);
          renderer.drawText(vg, name, x + 32.5F * scale,
             rowY + 18.75F * scale, textColor, 11.25F * scale, Fonts.SEMIBOLD);
          if (duration != null) {
@@ -197,7 +195,7 @@ public class PotionHud extends Hud {
       private void drawSimpleEntry(long vg, NanoVGHelper renderer, float x, float rowY, float scale, String duration) {
          float width = WIDTH * scale;
          float height = 40.0F * scale;
-         renderer.drawRect(vg, x, rowY + scale, width, height, 0xB4000000);
+         Glass.panel(vg, x, rowY + scale, width, height, 5.0F * scale, Glass.Style.DARK, 1.0F, 0.0F);
          float fontSize = 11.25F * scale;
          float textY = rowY + scale + height / 2.0F;
          renderer.drawText(vg, name, x + 32.5F * scale, textY, -1, fontSize, Fonts.SEMIBOLD);

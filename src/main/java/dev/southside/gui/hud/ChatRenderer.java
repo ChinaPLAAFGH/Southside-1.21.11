@@ -4,6 +4,7 @@ import cc.polyfrost.oneconfig.gui.animations.CubicBezier;
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import dev.southside.gui.animation.ChatLineAnimations;
 import dev.southside.mixin.hud.ChatHudAccessor;
+import dev.southside.utils.render.Glass;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -190,7 +191,8 @@ public class ChatRenderer {
    }
 
    private static void drawChatBackground(NanoVGHelper renderer, int bottom, float height, float width, int opacity, long vg) {
-      renderer.drawRoundedRect(vg, -4.0F, (float) bottom - height, width + 10.0F, height + 2.0F, opacity << 24, 3.0F);
+      Glass.panel(vg, -4.0F, (float) bottom - height, width + 10.0F, height + 2.0F, 3.0F,
+         Glass.Style.DARK, opacity / 255.0F, 0.0F);
    }
 
    private static void renderCollapsedBackground(GuiGraphics context, ChatHudAccessor chat, float openAlpha) {

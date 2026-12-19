@@ -1,6 +1,7 @@
 package dev.southside.gui.hud;
 
 import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
+import dev.southside.utils.render.Glass;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -31,7 +32,7 @@ public final class HotbarRenderer {
       float outlineX = leftX + selection.offset(slotOffset, animateSelection, System.nanoTime());
       NanoVGHelper renderer = NanoVGHelper.INSTANCE;
       renderer.setupAndDraw(true, vg -> {
-         renderer.drawRoundedRect(vg, leftX - 1, hotbarY - 1, 200.0F, 24.0F, 0x8C222326, 6.0F);
+         Glass.panel(vg, leftX - 1, hotbarY - 1, 200.0F, 24.0F, 6.0F, Glass.Style.DARK, 1.0F, 6.0F);
          renderer.drawHollowRoundRect(vg, outlineX, hotbarY, 22.0F, 22.0F, 0xFFFFFFFF, 4.0F, 0.6F);
       });
 

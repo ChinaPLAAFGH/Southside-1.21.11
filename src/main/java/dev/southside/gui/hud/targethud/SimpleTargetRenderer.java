@@ -4,6 +4,7 @@ import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.southside.gui.animation.AnimatedFloat;
+import dev.southside.utils.render.Glass;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -48,7 +49,7 @@ public class SimpleTargetRenderer {
       float contentX = x + 44.0F * scale;
       float contentWidth = width - 6.0F * scale - 44.0F * scale;
       NanoVGHelper renderer = NanoVGHelper.INSTANCE;
-      renderer.drawRect(vg, x, renderY, width, height, BACKGROUND_COLOR);
+      Glass.panel(vg, x, renderY, width, height, 5.0F * scale, Glass.Style.DARK, 1.0F, 5.0F * scale);
 
       float barHeight = 3.0F * scale;
       float barY = headBottom - barHeight - scale;

@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements.text;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.gui.animations.ColorAnimation;
 import cc.polyfrost.oneconfig.gui.elements.BasicElement;
 import cc.polyfrost.oneconfig.internal.assets.SVGs;
@@ -59,7 +60,7 @@ public class NumberInputField extends TextInputField {
       if (disabled) {
          renderer.setAlpha(vg, 0.5F);
       }
-      renderer.drawRoundedRect(vg, x + (float)width + 4.0F, y, 12.0F, 28.0F, -13552840, 6.0F);
+      Glass.control(vg, x + (float)width + 4.0F, y, 12.0F, 28.0F, 6.0F, Glass.Style.DARK, 1.0F);
       upArrow.disable(disabled);
       downArrow.disable(disabled);
       upArrow.update(x + (float)width + 4.0F, y, inputHandler);

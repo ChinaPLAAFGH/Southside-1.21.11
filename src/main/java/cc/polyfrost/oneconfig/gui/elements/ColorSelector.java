@@ -26,6 +26,7 @@
 
 package cc.polyfrost.oneconfig.gui.elements;
 
+import dev.southside.utils.render.Glass;
 import cc.polyfrost.oneconfig.config.core.OneColor;
 import cc.polyfrost.oneconfig.gui.OneConfigGui;
 import cc.polyfrost.oneconfig.gui.elements.text.TextInputField;
@@ -132,7 +133,7 @@ public class ColorSelector {
             final int color = NanoVGHelper.INSTANCE.readPixels(
                 (int) UMouse.Raw.getX(), UResolution.getViewportHeight() - (int) UMouse.Raw.getY(), 1, 1
             )[0];
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, inputHandler.mouseX() - 16, inputHandler.mouseY() - 33, 32, 32, -1, 16f);
+            Glass.control(vg, inputHandler.mouseX() - 16, inputHandler.mouseY() - 33, 32, 32, 16f, Glass.Style.LIGHT, 1.0F);
             NanoVGHelper.INSTANCE.drawRoundedRect(vg, inputHandler.mouseX() - 15, inputHandler.mouseY() - 32, 30, 30, color, 15f);
             if (inputHandler.isClicked(true)) {
                 __setColor(new OneColor(color));
@@ -143,8 +144,8 @@ public class ColorSelector {
         }
 
         Scissor scissor = ScissorHelper.INSTANCE.scissor(vg, x - 3, y - 3, width + 6, height + 6);
-        NanoVGHelper.INSTANCE.drawHollowRoundRect(vg, x - 3, y - 3, width + 3, height + 3, Colors.GRAY_700, 20f, 3);
-        NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y, width, height, Colors.GRAY_800, 20f);
+        Glass.panel(vg, x, y, width, height, 20.0F, Glass.Style.DARK, 1.0F, 16.0F);
+        Glass.stroke(vg, x - 3, y - 3, width + 3, height + 3, 20.0F, 0x4DFFFFFF, 2.0F);
         closeBtn.draw(vg, x + 248 + 8, y + 12, inputHandler);
 
         picker.drawAndUpdate(vg, x + 16, y + 48, inputHandler);
@@ -463,7 +464,7 @@ public class ColorSelector {
         void onColorChanged();
 
         default void drawCursor(long vg, float cursorX, float cursorY, int color) {
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, cursorX - 7, cursorY - 7, 14, 14, Colors.WHITE, 14f);
+            Glass.control(vg, cursorX - 7, cursorY - 7, 14, 14, 14f, Glass.Style.LIGHT, 1.0F);
             NanoVGHelper.INSTANCE.drawRoundedRect(vg, cursorX - 5, cursorY - 5, 10, 10, color, 10f);
         }
     }
@@ -635,8 +636,8 @@ public class ColorSelector {
 
         @Override
         public void draw(long vg, float x, float y, InputHandler inputHandler) {
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y, 32, 32, Colors.GRAY_900, 8f);
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y, 32, 32, color.getRGB(), 8f);
+            Glass.control(vg, x, y, 32, 32, 8f, Glass.Style.DARK, 1.0F);
+            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x + 2, y + 2, 28, 28, color.getRGB(), 6f);
             super.update(x, y, inputHandler);
         }
 

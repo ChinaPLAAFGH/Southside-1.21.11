@@ -6,6 +6,7 @@ import cc.polyfrost.oneconfig.renderer.font.Font;
 import cc.polyfrost.oneconfig.renderer.font.Fonts;
 import cc.polyfrost.oneconfig.utils.color.ColorPalette;
 import dev.southside.gui.SouthsideMenuScreen;
+import dev.southside.utils.render.Glass;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongConsumer;
@@ -79,21 +80,22 @@ public final class MenuTheme {
         boolean highlighted = button.active && (hovered || button.isFocused());
         int x = button.getX(), y = button.getY(), width = button.getWidth(), height = button.getHeight();
         String label = button.getMessage().getString();
-        int fill = highlighted ? ColorPalette.SECONDARY.getHoveredColor() : ColorPalette.SECONDARY.getNormalColor();
         int text = button.active ? Colors.WHITE_90 : Colors.WHITE_50;
+        Glass.Style style = highlighted ? Glass.Style.ACCENT : Glass.Style.DARK;
+        float alpha = button.active ? 1.0F : 0.55F;
         queue(context, vg -> {
             var renderer = NanoVGHelper.INSTANCE;
-            renderer.drawRoundedRect(vg, x, y, width, height, fill, 4);
+            Glass.control(vg, x, y, width, height, 6.0F, style, alpha);
             if (button.isFocused() && button.active) {
-                renderer.drawHollowRoundRect(vg, x, y, width, height, Colors.PRIMARY_500, 4, 1);
+                Glass.stroke(vg, x, y, width, height, 6.0F, Colors.PRIMARY_500, 1.0F);
             }
             float size = 12;
             Font font = font(label);
             NanoVG.nvgIntersectScissor(vg, x + 6, y, width - 12, height);
             String fitted = fit(vg, label, width - 12, size, font);
             if (button instanceof Checkbox checkbox) {
-                renderer.drawRoundedRect(vg, x + 10, y + height / 2F - 6, 12, 12,
-                        checkbox.selected() ? Colors.PRIMARY_500 : Colors.GRAY_800, 3);
+                Glass.control(vg, x + 10, y + height / 2F - 6, 12, 12, 3.0F,
+                        checkbox.selected() ? Glass.Style.ACCENT : Glass.Style.DARK, 1.0F);
                 if (checkbox.selected()) {
                     renderer.drawLine(vg, x + 13, y + height / 2F, x + 16, y + height / 2F + 3, 1.5F, Colors.WHITE);
                     renderer.drawLine(vg, x + 16, y + height / 2F + 3, x + 20, y + height / 2F - 3, 1.5F, Colors.WHITE);
@@ -109,14 +111,15 @@ public final class MenuTheme {
         int x = button.getX(), y = button.getY(), width = button.getWidth(), height = button.getHeight();
         boolean focused = button.active && button.isFocused();
         boolean highlighted = button.active && (hovered || focused);
-        int fill = highlighted ? HOME_HIGHLIGHT : HOME_FILL;
         int text = button.active ? HOME_LABEL : HOME_MUTED;
         String label = button.getMessage().getString();
+        Glass.Style style = highlighted ? Glass.Style.ACCENT : Glass.Style.LIGHT;
         queue(context, vg -> {
             var renderer = NanoVGHelper.INSTANCE;
-            renderer.fillRoundedRect(vg, x, y, width, height, fill, 5);
+            Glass.control(vg, x, y, width, height, 7.0F, style, button.active ? 1.0F : 0.65F);
             if (focused) {
-                renderer.fillRoundedRect(vg, x + 5, y + height / 2F - 6, 2, 12, HOME_MUTED, 1);
+                renderer.fillRoundedRect(vg, x + 5, y + height / 2F - 6, 2, 12,
+                        highlighted ? Colors.WHITE : HOME_MUTED, 1);
             }
             Font font = font(label);
             renderer.drawText(vg, fit(vg, label, width - 24, 15, font), x + 12, y + height / 2F, text, 15, font);
@@ -127,7 +130,7 @@ public final class MenuTheme {
                                 String label, boolean hovered, float fontSize) {
         queue(context, vg -> {
             var renderer = NanoVGHelper.INSTANCE;
-            if (hovered) renderer.fillRoundedRect(vg, x, y, width, height, HOME_HIGHLIGHT, height * 0.14F);
+            if (hovered) Glass.control(vg, x, y, width, height, height * 0.14F, Glass.Style.LIGHT, 1.0F);
             renderer.drawCenteredText(vg, label, x + width / 2F, y + height / 2F,
                     hovered ? HOME_LABEL : HOME_MUTED, fontSize, font(label));
         });
@@ -137,10 +140,10 @@ public final class MenuTheme {
         String label = slider.getMessage().getString();
         queue(context, vg -> {
             var renderer = NanoVGHelper.INSTANCE;
-            renderer.drawRoundedRect(vg, x, y, width, height, Colors.GRAY_700, 4);
+            Glass.control(vg, x, y, width, height, 6.0F, Glass.Style.DARK, 1.0F);
             float trackWidth = width - 8, filled = (float) (trackWidth * value);
             float trackY = y + height - 4;
-            renderer.drawRoundedRect(vg, x + 4, trackY, trackWidth, 2, Colors.GRAY_500, 1);
+            Glass.control(vg, x + 4, trackY, trackWidth, 2, 1.0F, Glass.Style.SUBTLE, 1.0F);
             if (filled > 0) renderer.drawRoundedRect(vg, x + 4, trackY, filled, 2, Colors.PRIMARY_500, 1);
             renderer.drawCircle(vg, x + 4 + filled, trackY + 1, 2.5F, Colors.WHITE_90);
             NanoVG.nvgIntersectScissor(vg, x + 4, y, width - 8, height);
@@ -165,7 +168,7 @@ public final class MenuTheme {
         queue(context, vg -> {
             float sign = up ? 1 : -1;
             var renderer = NanoVGHelper.INSTANCE;
-            renderer.drawRoundedRect(vg, x - 4, y - 5, 20, 18, Colors.GRAY_600, 4);
+            Glass.control(vg, x - 4, y - 5, 20, 18, 5.0F, Glass.Style.DARK, 1.0F);
             renderer.drawLine(vg, x, y + sign * 4, x + 6, y, 1.5F, Colors.WHITE_90);
             renderer.drawLine(vg, x + 6, y, x + 12, y + sign * 4, 1.5F, Colors.WHITE_90);
         });
@@ -175,8 +178,9 @@ public final class MenuTheme {
                            boolean selected, boolean hovered) {
         queue(context, vg -> {
             var renderer = NanoVGHelper.INSTANCE;
-            renderer.drawRoundedRect(vg, x, y, width, height, selected ? Colors.GRAY_500 : hovered ? Colors.GRAY_700 : Colors.GRAY_800_95, 7);
-            if (selected) renderer.drawRoundedRect(vg, x, y + 12, 3, height - 24, Colors.PRIMARY_500, 1.5F);
+            Glass.control(vg, x, y, width, height, 9.0F,
+                    selected ? Glass.Style.ACCENT : Glass.Style.DARK, selected ? 1.0F : hovered ? 0.95F : 0.78F);
+            if (selected) renderer.drawRoundedRect(vg, x, y + 12, 3, height - 24, Colors.WHITE_90, 1.5F);
             NanoVG.nvgIntersectScissor(vg, x + 12, y + 4, width - 24, height - 8);
             renderer.drawText(vg, fit(vg, title, width - 28, 14, font(title)), x + 14,
                     y + (detail.isBlank() ? height / 2F : 18), Colors.WHITE_90, 14, font(title));
@@ -189,7 +193,7 @@ public final class MenuTheme {
         queue(context, vg -> {
             float thumb = Math.max(22, height * height / contentHeight);
             float position = (height - thumb) * offset / Math.max(1, contentHeight - height);
-            NanoVGHelper.INSTANCE.drawRoundedRect(vg, x, y + position, 3, thumb, Colors.GRAY_400_80, 1.5F);
+            Glass.control(vg, x, y + position, 3, thumb, 1.5F, Glass.Style.SUBTLE, 1.0F);
         });
     }
 
